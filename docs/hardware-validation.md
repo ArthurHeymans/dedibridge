@@ -33,12 +33,12 @@ consult the matching workflow run for build results. Release section totals:
 |---|---:|---:|
 | RP2040 | 71,632 B | 9,276 B |
 | CH32V307 | 53,870 B | 16,296 B |
-| STM32F103C8 | 65,352 B | 8,760 B |
+| STM32F103C8 (`small` profile) | 61,432 B | 8,752 B |
 
 Small linker alignment gaps are excluded. RAM totals sum `.data`, `.bss` and
 `.uninit`, including task storage, RTT buffers and Pico RAM-resident code (which
-LLVM classifies as `text`), but not peak interrupt/runtime stack use. F103 leaves
-less than 200 B flash before alignment and about 11.4 KiB RAM before runtime
+LLVM classifies as `text`), but not peak interrupt/runtime stack use. F103 builds at
+opt-level "z" and leaves about 4 KiB flash and 11.4 KiB RAM before runtime
 stack use; USB PMA is separate. Further firmware features need explicit size checks. The retained
 PIO dependency emits a third-party `proc-macro-error2` future-compatibility
 warning; it does not currently fail the build.

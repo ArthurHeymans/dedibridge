@@ -52,9 +52,27 @@ enum Board {
     Ch32v307,
 }
 
+/// Every board builds an optimized image; there is no debug firmware profile.
+#[derive(Clone, Copy)]
+enum Profile {
+    Release,
+    /// `release` at opt-level "z", for boards short of flash.
+    Small,
+}
+
+impl Profile {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Release => "release",
+            Self::Small => "small",
+        }
+    }
+}
+
 struct BoardConfig {
     package: &'static str,
     target: &'static str,
+    profile: Profile,
     toolchain: &'static str,
     chip: &'static str,
     extra: &'static [&'static str],
@@ -69,6 +87,7 @@ impl Board {
             Self::Rp2040 => BoardConfig {
                 package: "dedi-rp2040",
                 target: "thumbv6m-none-eabi",
+                profile: Profile::Release,
                 toolchain: "stable",
                 chip: "RP2040",
                 extra: &[],
@@ -76,6 +95,7 @@ impl Board {
             Self::Stm32f103 => BoardConfig {
                 package: "dedi-stm32f103",
                 target: "thumbv7m-none-eabi",
+                profile: Profile::Small,
                 toolchain: "stable",
                 chip: "STM32F103C8",
                 extra: &[],
@@ -83,6 +103,7 @@ impl Board {
             Self::Ch32v307 => BoardConfig {
                 package: "dedi-ch32v307",
                 target: "boards/ch32v307/riscv32imfc-unknown-none-elf.json",
+                profile: Profile::Release,
                 toolchain: "nightly",
                 chip: "CH32V307VCT6",
                 extra: &["-Zbuild-std=core", "-Zjson-target-spec"],
@@ -128,7 +149,8 @@ impl Workspace {
         let mut command = self.command("cargo");
         command
             .arg(format!("+{}", config.toolchain))
-            .args([subcommand, "--release", "--locked", "-p", config.package])
+            .args([subcommand, "--profile", config.profile.name(), "--locked"])
+            .args(["-p", config.package])
             .args(["--target", config.target])
             .args(config.extra);
         command

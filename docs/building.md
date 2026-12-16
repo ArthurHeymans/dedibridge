@@ -44,6 +44,9 @@ rustup target add --toolchain stable thumbv6m-none-eabi thumbv7m-none-eabi
 rustup toolchain install nightly --component rust-src
 ```
 
+Blue Pill builds with the size-optimized `small` Cargo profile to fit its
+64 KiB of flash; the other boards use `release`.
+
 The CH32 HAL is pinned to the published `ArthurHeymans/ch32-hal` fork at
 `23f0e114`, including USBHS recovery fixes. No sibling HAL checkout is needed.
 

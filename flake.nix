@@ -93,6 +93,7 @@
               board,
               target,
               toolchain ? stable,
+              profile ? "release",
               extraFlags ? [ ],
               deps ? cargoDeps,
             }:
@@ -103,14 +104,14 @@
               # Each board must have a separate feature graph and target.
               buildPhase = ''
                 runHook preBuild
-                cargo build --offline --locked --release -j "$NIX_BUILD_CORES" \
+                cargo build --offline --locked --profile ${profile} -j "$NIX_BUILD_CORES" \
                   -p dedi-${board} --target ${target} ${lib.escapeShellArgs extraFlags}
                 runHook postBuild
               '';
               installPhase = ''
                 runHook preInstall
                 mkdir -p "$out"
-                cp target/${lib.removeSuffix ".json" (baseNameOf target)}/release/dedi-${board} \
+                cp target/${lib.removeSuffix ".json" (baseNameOf target)}/${profile}/dedi-${board} \
                   "$out/dedi-${board}.elf"
                 runHook postInstall
               '';
@@ -150,6 +151,7 @@
           stm32f103 = firmware {
             board = "stm32f103";
             target = "thumbv7m-none-eabi";
+            profile = "small";
           };
           ch32v307 = firmware {
             board = "ch32v307";
