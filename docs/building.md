@@ -35,13 +35,14 @@ attached hardware.
 
 ## Toolchains
 
-Install [Rust](https://rustup.rs/). Host tooling and ARM boards use stable;
-CH32V307 needs nightly with `rust-src`:
+Install [Rust](https://rustup.rs/). Host tooling and ARM boards use stable.
+CH32V307 needs the dated nightly pinned in
+`boards/ch32v307/rust-toolchain.toml`; xtask, CI and the flake all use it:
 
 ```sh
 rustup toolchain install stable
 rustup target add --toolchain stable thumbv6m-none-eabi thumbv7m-none-eabi
-rustup toolchain install nightly --component rust-src
+(cd boards/ch32v307 && rustup toolchain install)
 ```
 
 Blue Pill builds with the size-optimized `small` Cargo profile to fit its

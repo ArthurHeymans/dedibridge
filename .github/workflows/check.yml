@@ -26,8 +26,8 @@ jobs:
           rustup toolchain install stable --profile minimal \
             --component rustfmt --component clippy \
             --target thumbv6m-none-eabi --target thumbv7m-none-eabi
-          rustup toolchain install nightly --profile minimal \
-            --component rust-src --component clippy
+          # CH32 uses the dated nightly pinned in its own toolchain file.
+          cd boards/ch32v307 && rustup toolchain install
       - name: Protocol, core, host, task runner and Go adapter tests
         run: cargo xtask test
       - name: Formatting, Clippy and all firmware targets

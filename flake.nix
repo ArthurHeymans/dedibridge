@@ -55,9 +55,7 @@
           };
           stable = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
           # The custom CH32 target needs nightly Cargo, rust-src and rust-lld.
-          nightly = pkgs.rust-bin.nightly."2026-10-08".minimal.override {
-            extensions = [ "rust-src" ];
-          };
+          nightly = pkgs.rust-bin.fromRustupToolchainFile ./boards/ch32v307/rust-toolchain.toml;
           rustPlatform =
             toolchain:
             pkgs.makeRustPlatform {

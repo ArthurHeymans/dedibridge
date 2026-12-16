@@ -69,13 +69,24 @@ impl Profile {
     }
 }
 
+/// How Cargo builds a board's firmware.
+#[derive(Clone, Copy)]
+enum Target {
+    /// A target built into stable Rust, by its triple.
+    Builtin(&'static str),
+    /// CH32V307's custom JSON target. It builds `core` from source with the
+    /// dated nightly pinned in `CH32_TOOLCHAIN_FILE`.
+    Ch32,
+}
+
+const CH32_TARGET: &str = "boards/ch32v307/riscv32imfc-unknown-none-elf.json";
+const CH32_TOOLCHAIN_FILE: &str = "boards/ch32v307/rust-toolchain.toml";
+
 struct BoardConfig {
     package: &'static str,
-    target: &'static str,
+    target: Target,
     profile: Profile,
-    toolchain: &'static str,
     chip: &'static str,
-    extra: &'static [&'static str],
 }
 
 impl Board {
@@ -86,27 +97,21 @@ impl Board {
         match self {
             Self::Rp2040 => BoardConfig {
                 package: "dedi-rp2040",
-                target: "thumbv6m-none-eabi",
+                target: Target::Builtin("thumbv6m-none-eabi"),
                 profile: Profile::Release,
-                toolchain: "stable",
                 chip: "RP2040",
-                extra: &[],
             },
             Self::Stm32f103 => BoardConfig {
                 package: "dedi-stm32f103",
-                target: "thumbv7m-none-eabi",
+                target: Target::Builtin("thumbv7m-none-eabi"),
                 profile: Profile::Small,
-                toolchain: "stable",
                 chip: "STM32F103C8",
-                extra: &[],
             },
             Self::Ch32v307 => BoardConfig {
                 package: "dedi-ch32v307",
-                target: "boards/ch32v307/riscv32imfc-unknown-none-elf.json",
+                target: Target::Ch32,
                 profile: Profile::Release,
-                toolchain: "nightly",
                 chip: "CH32V307VCT6",
-                extra: &["-Zbuild-std=core", "-Zjson-target-spec"],
             },
         }
     }
@@ -144,16 +149,37 @@ impl Workspace {
         command
     }
 
-    fn board_cargo(&self, board: Board, subcommand: &str) -> Command {
+    fn board_cargo(&self, board: Board, subcommand: &str) -> Result<Command> {
         let config = board.config();
         let mut command = self.command("cargo");
+        match config.target {
+            Target::Builtin(triple) => {
+                command.args(["+stable", subcommand, "--target", triple]);
+            }
+            Target::Ch32 => {
+                command
+                    .arg(format!("+{}", self.ch32_toolchain()?))
+                    .args([subcommand, "--target", CH32_TARGET])
+                    .args(["-Zbuild-std=core", "-Zjson-target-spec"]);
+            }
+        }
         command
-            .arg(format!("+{}", config.toolchain))
-            .args([subcommand, "--profile", config.profile.name(), "--locked"])
-            .args(["-p", config.package])
-            .args(["--target", config.target])
-            .args(config.extra);
-        command
+            .args(["--profile", config.profile.name(), "--locked"])
+            .args(["-p", config.package]);
+        Ok(command)
+    }
+
+    fn ch32_toolchain(&self) -> Result<String> {
+        let path = self.root().join(CH32_TOOLCHAIN_FILE);
+        let file = fs::read_to_string(&path)
+            .with_context(|| format!("could not read {}", path.display()))?;
+        let file: toml::Table = file
+            .parse()
+            .with_context(|| format!("could not parse {}", path.display()))?;
+        file.get("toolchain")
+            .and_then(|toolchain| toolchain.get("channel")?.as_str())
+            .map(String::from)
+            .with_context(|| format!("{} has no [toolchain] channel", path.display()))
     }
 
     fn host_packages(&self, command: &mut Command) {
@@ -183,7 +209,7 @@ impl Workspace {
             .iter()
             .find(|id| self.metadata[*id].name.as_str() == binary)
             .with_context(|| format!("workspace package {binary} is missing"))?;
-        let mut command = self.board_cargo(board, "build");
+        let mut command = self.board_cargo(board, "build")?;
         command.args(["--bin", binary, "--message-format=json-render-diagnostics"]);
         command.stdout(Stdio::piped());
         eprintln!("+ {command:?}");
@@ -204,7 +230,7 @@ impl Workspace {
 
     fn clippy(&self, board: Board) -> Result<()> {
         run(self
-            .board_cargo(board, "clippy")
+            .board_cargo(board, "clippy")?
             .args(["--", "-D", "warnings"]))
     }
 
