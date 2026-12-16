@@ -1,0 +1,44 @@
+version: 2
+updates:
+  # Group patch updates only: Dependabot treats a 0.x minor bump as minor,
+  # but under Cargo and npm rules it breaks, and one break stalls a group.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Embassy crates share driver traits; upgrade them together.
+      embassy:
+        patterns: ['embassy-*']
+      cargo:
+        patterns: ['*']
+        update-types: [patch]
+
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ['*']
+        update-types: [patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  # A nightly bump needs a rust-overlay that knows it. Nix updates run
+  # weekly, so land the flake update first if the nix job fails.
+  - package-ecosystem: rust-toolchain
+    directory: /boards/ch32v307
+    schedule:
+      interval: monthly
+
+  - package-ecosystem: nix
+    directory: /
+    schedule:
+      interval: weekly

@@ -29,3 +29,9 @@ debug = 2
 lto = true
 opt-level = "s"
 codegen-units = 1
+
+# Blue Pill has 64 KiB of flash. Trade speed for size on that board only, so
+# the Pico and CH32 SPI paths keep the faster release code.
+[profile.small]
+inherits = "release"
+opt-level = "z"

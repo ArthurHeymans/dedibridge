@@ -35,14 +35,18 @@ attached hardware.
 
 ## Toolchains
 
-Install [Rust](https://rustup.rs/). Host tooling and ARM boards use stable;
-CH32V307 needs nightly with `rust-src`:
+Install [Rust](https://rustup.rs/). Host tooling and ARM boards use stable.
+CH32V307 needs the dated nightly pinned in
+`boards/ch32v307/rust-toolchain.toml`; xtask, CI and the flake all use it:
 
 ```sh
 rustup toolchain install stable
 rustup target add --toolchain stable thumbv6m-none-eabi thumbv7m-none-eabi
-rustup toolchain install nightly --component rust-src
+(cd boards/ch32v307 && rustup toolchain install)
 ```
+
+Blue Pill builds with the size-optimized `small` Cargo profile to fit its
+64 KiB of flash; the other boards use `release`.
 
 The CH32 HAL is pinned to the published `ArthurHeymans/ch32-hal` fork at
 `23f0e114`, including USBHS recovery fixes. No sibling HAL checkout is needed.
@@ -74,7 +78,7 @@ it is the only task that operates on attached hardware. See the
 
 CI includes `SHA256SUMS`; verify downloaded files with `sha256sum --check SHA256SUMS`.
 Pushing a tag runs the checks and publishes these files on that tag's GitHub
-Release. Ordinary pushes and pull requests provide Actions artifacts instead
+Release. Pushes to master and pull requests provide Actions artifacts instead
 (downloads require GitHub sign-in). Blue Pill remains buildable and checked but
 is not part of the CI release bundle. The Nix bundle described above is separate.
 
