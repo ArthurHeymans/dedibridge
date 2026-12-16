@@ -78,7 +78,7 @@ it is the only task that operates on attached hardware. See the
 
 CI includes `SHA256SUMS`; verify downloaded files with `sha256sum --check SHA256SUMS`.
 Pushing a tag runs the checks and publishes these files on that tag's GitHub
-Release. Ordinary pushes and pull requests provide Actions artifacts instead
+Release. Pushes to master and pull requests provide Actions artifacts instead
 (downloads require GitHub sign-in). Blue Pill remains buildable and checked but
 is not part of the CI release bundle. The Nix bundle described above is separate.
 
