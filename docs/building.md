@@ -2,6 +2,37 @@
 
 [← DediBridge](../README.md)
 
+## Build with Nix
+
+On x86_64 or aarch64 Linux, the locked flake provides the Rust toolchains,
+vendored Cargo dependencies (including the CH32 HAL), and ELF-to-UF2 converter.
+Only Nix with flakes enabled is needed; no Rust installation or sibling checkout
+is required.
+
+```sh
+nix build
+./result/bin/dedibridgectl --help
+ls result/share/dedibridge/
+```
+
+The default output contains the host tool and all three firmware ELFs plus the
+Pico UF2. Build individual outputs instead with:
+
+```sh
+nix build .#dedibridgectl
+nix build .#rp2040
+nix build .#ch32v307
+nix build .#stm32f103
+nix build .#firmware-bundle
+```
+
+Individual firmware outputs put their `.elf` directly in `result/`; the bundle
+contains the three ELFs and `dedi-rp2040.uf2`. `nix flake check` builds the default
+output, including the host/core/protocol/task-runner Rust tests. It does not run
+the Go adapter tests, Clippy, or hardware tests. Firmware is built separately per
+board, without combining incompatible workspace features. Builds never flash
+attached hardware.
+
 ## Toolchains
 
 Install [Rust](https://rustup.rs/). Host tooling and ARM boards use stable;
@@ -45,7 +76,7 @@ CI includes `SHA256SUMS`; verify downloaded files with `sha256sum --check SHA256
 Pushing a tag runs the checks and publishes these files on that tag's GitHub
 Release. Ordinary pushes and pull requests provide Actions artifacts instead
 (downloads require GitHub sign-in). Blue Pill remains buildable and checked but
-is not part of the CI release bundle.
+is not part of the CI release bundle. The Nix bundle described above is separate.
 
 Create the release images in `artifacts/` with `cargo xtask artifacts`
 (requires `elf2uf2-rs` 2.2.0 and `llvm-objcopy`; on Debian/Ubuntu install `llvm`).
