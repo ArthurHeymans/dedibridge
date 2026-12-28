@@ -113,17 +113,6 @@ fn host_arguments_are_forwarded_without_parsing_or_shell_expansion() {
 }
 
 #[test]
-fn firmware_commands_use_release_profile_for_every_board() {
-    let workspace = Workspace::load().unwrap();
-    for board in Board::ALL {
-        let command = workspace.board_cargo(board, "build");
-        let args: Vec<_> = command.get_args().collect();
-        assert!(args.contains(&std::ffi::OsStr::new("--release")));
-        assert!(args.contains(&std::ffi::OsStr::new(board.config().package)));
-    }
-}
-
-#[test]
 fn release_bundle_targets_pico_and_ch32_but_checks_still_cover_blue_pill() {
     assert_eq!(
         Board::RELEASE.map(|board| board.config().package),

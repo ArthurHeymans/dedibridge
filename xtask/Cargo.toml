@@ -9,6 +9,7 @@ publish = false
 anyhow = "1"
 cargo_metadata = "0.23"
 clap = { version = "4", features = ["derive"] }
+toml = "1"
 
 [dev-dependencies]
 rp-pac = { version = "7", features = ["rp2040"] }

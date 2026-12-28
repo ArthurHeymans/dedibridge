@@ -154,8 +154,8 @@ async fn gpio_task(gpio: Gpio) {
     AUX.run_gpio(gpio).await;
 }
 
-/// panic-probe's message printing pulls in `core::fmt`, about 2 KiB this
-/// board's 64 KiB of flash no longer has room for. Report where it
+/// panic-probe's message printing pulls in `core::fmt`, about 2 KiB of this
+/// board's 64 KiB of flash. Report where it
 /// panicked and stop the core the same way.
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {

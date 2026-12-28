@@ -19,9 +19,9 @@
     "wchisp-web": "git+https://github.com/ArthurHeymans/wchisp-web.git#cc4038be6a4498be2fbe3143abb2a973d9d4e7e4"
   },
   "devDependencies": {
-    "@playwright/test": "1.58.2",
-    "esbuild": "0.25.12",
-    "prettier": "3.6.2",
+    "@playwright/test": "1.66.0",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3",
     "typescript": "5.9.3"
   }
 }

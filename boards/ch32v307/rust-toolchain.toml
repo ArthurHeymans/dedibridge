@@ -1,0 +1,6 @@
+# The custom CH32 target needs nightly Cargo (-Zbuild-std, -Zjson-target-spec).
+# xtask, CI and the Nix flake all build CH32 firmware with this exact toolchain.
+[toolchain]
+channel = "nightly-2026-12-15"
+profile = "minimal"
+components = ["rust-src", "clippy"]

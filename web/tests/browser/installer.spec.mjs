@@ -70,13 +70,8 @@ async function mockWch(page, { chipId = 0x70, stallWrite = false } = {}) {
           return {
             status: "ok",
             data: new DataView(
-              Uint8Array.from([
-                command,
-                0,
-                payload.length,
-                0,
-                ...payload,
-              ]).buffer,
+              Uint8Array.from([command, 0, payload.length, 0, ...payload])
+                .buffer,
             ),
           };
         },
