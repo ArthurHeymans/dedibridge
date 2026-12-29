@@ -912,7 +912,7 @@ mod tests {
         let mut handler = crate::handler::DediprogHandler::new(&shared, &identity);
         assert!(shared.submit(write()));
         block_on(async {
-            let mut worker = std::boxed::Box::pin(shared.run(StalledIn, StalledOut));
+            let mut worker = core::pin::pin!(shared.run(StalledIn, StalledOut));
             assert!(poll!(worker.as_mut()).is_pending());
             assert!(shared.submit(write()));
             let mut buf = [0; 16];
@@ -1268,7 +1268,7 @@ mod tests {
             dummy_cycles: 0
         }));
         block_on(async {
-            let mut worker = std::boxed::Box::pin(shared.run(StalledIn, UnusedOut));
+            let mut worker = core::pin::pin!(shared.run(StalledIn, UnusedOut));
             assert!(poll!(worker.as_mut()).is_pending());
             assert!(shared.control(|_| ()).is_none());
             let identity = dedi_protocol::identity::DeviceIdentity::from_unique_id([0; 8]);
