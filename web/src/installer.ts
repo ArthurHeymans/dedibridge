@@ -8,6 +8,8 @@ export interface InstallResult {
 export interface Backend {
   board: Board;
   name: string;
+  /** The USBDevice, to recognize its unplug event. */
+  device: unknown;
   install(
     image: Image,
     progress: Progress,
@@ -49,6 +51,13 @@ export class Installer {
     } finally {
       this.busy = false;
     }
+  }
+
+  /** True if this ended an idle session. A running install fails by itself. */
+  unplugged(device: unknown): boolean {
+    if (this.busy || this.backend?.device !== device) return false;
+    this.backend = undefined;
+    return true;
   }
 
   async install(

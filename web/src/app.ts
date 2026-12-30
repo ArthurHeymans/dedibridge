@@ -29,9 +29,12 @@ const controls = {
   useRelease: element<HTMLButtonElement>("use-release"),
   progress: element<HTMLProgressElement>("progress"),
 };
-let board: Board = "rp2040";
+// Firefox restores the previous choice when the page reloads.
+let board = document.querySelector<HTMLInputElement>(
+  'input[name="board"]:checked',
+)!.value as Board;
 let release: Release | null = null;
-let image: Image | undefined;
+let selected: { image: Image; name: string; bundled: boolean } | undefined;
 let uiBusy = false;
 let installing = false;
 const supported = window.isSecureContext && Boolean(navigator.usb);
@@ -54,12 +57,16 @@ function render(): void {
   // The connected board selection stays fixed until disconnected.
   controls.board.disabled ||= installer.connected;
   controls.file.disabled = busy;
-  controls.confirm.disabled = busy;
-  controls.useRelease.disabled = busy || !release;
+  // Connecting clears it, so do not offer it earlier.
+  controls.confirm.disabled = busy || !selected || !installer.connected;
+  controls.useRelease.disabled = busy || !release || selected?.bundled === true;
+  controls.useRelease.textContent = selected?.bundled
+    ? "Bundled firmware selected"
+    : "Use bundled firmware";
   controls.connect.disabled = busy || installer.connected || !supported;
   controls.disconnect.disabled = busy || !installer.connected;
   controls.install.disabled =
-    busy || !image || !installer.connected || !controls.confirm.checked;
+    busy || !selected || !installer.connected || !controls.confirm.checked;
   controls.stop.disabled = !installing;
   element("device").textContent = installer.deviceName;
   element("device-indicator").classList.toggle(
@@ -70,7 +77,7 @@ function render(): void {
   element("wch-guide").hidden = board !== "ch32v307";
   element("unsupported").hidden = supported;
   const guide = element<HTMLAnchorElement>("board-docs");
-  guide.href = `https://github.com/ArthurHeymans/dedibridge/blob/main/docs/boards/${board === "rp2040" ? "pico" : "ch32v307"}.md`;
+  guide.href = `https://github.com/ArthurHeymans/dedibridge/blob/master/docs/boards/${board === "rp2040" ? "pico" : "ch32v307"}.md`;
   controls.file.accept = board === "rp2040" ? ".uf2" : ".bin";
   element("file-format").textContent = `(${controls.file.accept})`;
   const download = element<HTMLAnchorElement>("download");
@@ -105,34 +112,42 @@ async function action(operation: () => Promise<void>): Promise<void> {
 }
 
 function clearImage(): void {
-  image = undefined;
+  selected = undefined;
   controls.confirm.checked = false;
   controls.progress.value = 0;
   element("image-info").hidden = true;
 }
 
-async function setImage(value: Image, source: string): Promise<void> {
-  const hash = await sha256(value.bytes);
-  image = value;
+async function setImage(
+  image: Image,
+  name: string,
+  source: string,
+  bundled: boolean,
+): Promise<void> {
+  const hash = await sha256(image.bytes);
+  selected = { image, name, bundled };
   controls.confirm.checked = false;
   element("image-info").hidden = false;
-  element("image-name").textContent = FILENAMES[board];
+  element("image-name").textContent = name;
   element("image-size").textContent =
-    `${value.bytes.length.toLocaleString()} bytes · ${source}`;
+    `${image.bytes.length.toLocaleString()} bytes · ${source}`;
   element("image-hash").textContent = `SHA-256 ${hash}`;
   status(
     "Image checked. Connect the bootloader, then confirm the board and erase warning.",
   );
-  log(`Image validated: ${FILENAMES[board]} · ${source} · SHA-256 ${hash}`);
+  log(`Image validated: ${name} · ${source} · SHA-256 ${hash}`);
 }
 
 async function useRelease(): Promise<void> {
   clearImage();
+  controls.file.value = "";
   if (!release) return;
   status("Downloading and checking the firmware image…");
   await setImage(
     await loadReleaseImage(release, board),
+    FILENAMES[board],
     `build ${release.tag} · checksum matched`,
+    true,
   );
 }
 
@@ -155,6 +170,10 @@ for (const radio of document.querySelectorAll<HTMLInputElement>(
 controls.useRelease.addEventListener("click", () => {
   void action(useRelease);
 });
+// Otherwise choosing the same file again, after a rebuild, does nothing.
+controls.file.addEventListener("click", () => {
+  controls.file.value = "";
+});
 controls.file.addEventListener("change", () => {
   const file = controls.file.files?.[0];
   clearImage();
@@ -170,16 +189,24 @@ controls.file.addEventListener("change", () => {
       throw new Error("File is empty or too large.");
     await setImage(
       validateImage(board, new Uint8Array(await file.arrayBuffer())),
+      file.name,
       "local file · not release-authenticated",
+      false,
     );
-    log(`Local filename: ${file.name}`);
   });
 });
 controls.confirm.addEventListener("change", render);
 controls.connect.addEventListener("click", () => {
   void action(async () => {
     status("Select the bootloader in the browser USB chooser…");
-    await installer.connect(board === "rp2040" ? requestPico : requestWch);
+    try {
+      await installer.connect(board === "rp2040" ? requestPico : requestWch);
+    } catch (error) {
+      // NotFoundError alone also covers a board unplugged while opening it.
+      if (!/no device selected/i.test(String(error))) throw error;
+      status("No device chosen.");
+      return;
+    }
     controls.confirm.checked = false;
     status(
       "Bootloader connected. Check the image and confirm before installing.",
@@ -197,13 +224,13 @@ controls.disconnect.addEventListener("click", () => {
 });
 controls.install.addEventListener("click", () => {
   void action(async () => {
-    if (!image) throw new Error("Choose an image first.");
+    if (!selected) throw new Error("Choose an image first.");
     installing = true;
     render();
     let lastPhase = "";
     try {
       const result = await installer.install(
-        image,
+        selected.image,
         controls.confirm.checked,
         (phase, done, total) => {
           const fraction = total > 0 ? Math.min(1, done / total) : 0;
@@ -243,11 +270,22 @@ controls.stop.addEventListener("click", () => {
   );
   log("Stop requested.");
 });
+const usbEvents = navigator.usb as unknown as EventTarget | undefined;
+usbEvents?.addEventListener("disconnect", (event) => {
+  const { device } = event as Event & { device: unknown };
+  if (!installer.unplugged(device)) return;
+  controls.confirm.checked = false;
+  status("The board was unplugged. Connect the bootloader again.");
+  log("Device unplugged.");
+  render();
+});
 window.addEventListener("pagehide", () => {
   if (installer.busy) installer.cancel();
   else void installer.disconnect();
 });
 
+// Firefox restores this on reload too, but it confirmed an earlier install.
+controls.confirm.checked = false;
 render();
 void action(async () => {
   try {
