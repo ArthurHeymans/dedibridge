@@ -12,8 +12,8 @@ license = "MIT OR Apache-2.0"
 dedi-protocol = { path = "crates/protocol" }
 dedi-core = { path = "crates/firmware-core" }
 embassy-executor = "0.10"
-embassy-usb = { version = "0.6", default-features = false, features = ["max-interface-count-2", "max-handler-count-1"] }
-embassy-sync = "0.8"
+embassy-usb = { version = "0.7", default-features = false, features = ["max-interface-count-2", "max-handler-count-1"] }
+embassy-sync = "0.9"
 embassy-time = "0.5"
 embassy-futures = "0.1"
 embedded-hal = "1.0"
