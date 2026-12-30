@@ -19,5 +19,5 @@ defmt-rtt.workspace = true
 static_cell.workspace = true
 embedded-hal.workspace = true
 qingke = "0.7"
-qingke-rt = "0.7"
+qingke-rt = "0.8"
 panic-halt = "1"
