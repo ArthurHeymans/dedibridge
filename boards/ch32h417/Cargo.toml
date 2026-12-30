@@ -1,0 +1,21 @@
+[package]
+name = "dedi-ch32h417"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dedi-core.workspace = true
+dedi-protocol.workspace = true
+ch32-hal = { git = "https://github.com/ArthurHeymans/ch32-hal", rev = "fc13daa2aefda74c86d04589f8575afb9a6199ee", default-features = false, features = ["ch32h417qeu6-v3f", "embassy", "rt"] }
+embassy-executor = { workspace = true, features = ["platform-spin", "executor-thread"] }
+embassy-usb.workspace = true
+# The interface ch32-hal implements; see src/usb_compat.rs.
+embassy-usb-driver = "0.3"
+embassy-sync.workspace = true
+embassy-time.workspace = true
+critical-section.workspace = true
+defmt-rtt.workspace = true
+static_cell.workspace = true
+qingke-rt = { version = "0.8.4", features = ["highcode"] }
+panic-halt = "1"

@@ -3,7 +3,7 @@ use crate::{
     diagnostics::ACTIVITY,
     flash::{Error, Flash},
     gpio::LedControl,
-    protocol::BulkOperation,
+    protocol::{BulkOperation, SpiVoltage},
     transport::{BulkIn, BulkOut, Recovery},
 };
 use core::cell::RefCell;
@@ -87,6 +87,9 @@ pub struct Shared<F, L, R> {
     wake: Signal<CriticalSectionRawMutex, ()>,
     cancel: Signal<CriticalSectionRawMutex, ()>,
     generation: AtomicU32,
+    /// The session ended while a stream owned the bus. The worker switches the
+    /// flash voltage off before it lets go.
+    voltage_off: AtomicBool,
     marker: core::marker::PhantomData<R>,
 }
 impl<F: Flash, L: LedControl, R: Recovery> Shared<F, L, R> {
@@ -99,6 +102,7 @@ impl<F: Flash, L: LedControl, R: Recovery> Shared<F, L, R> {
             wake: Signal::new(),
             cancel: Signal::new(),
             generation: AtomicU32::new(0),
+            voltage_off: AtomicBool::new(false),
             marker: core::marker::PhantomData,
         }
     }
@@ -116,6 +120,22 @@ impl<F: Flash, L: LedControl, R: Recovery> Shared<F, L, R> {
         let result = f(&mut flash);
         critical_section::with(|cs| *self.flash.borrow(cs).borrow_mut() = Some(flash));
         Some(result)
+    }
+    /// Set the flash voltage, never under a transfer. While a stream owns the
+    /// bus this fails, but `Off` still takes effect once the stream ends.
+    pub fn set_voltage(&self, voltage: SpiVoltage) -> bool {
+        match self.control(|flash| ACTIVITY.flash_result(flash.set_voltage(voltage))) {
+            Some(result) => {
+                self.voltage_off.store(false, Ordering::SeqCst);
+                result.is_ok()
+            }
+            None => {
+                if voltage == SpiVoltage::Off {
+                    self.voltage_off.store(true, Ordering::SeqCst);
+                }
+                false
+            }
+        }
     }
     /// Queue a write-only `command` for after the bulk stream that owns the
     /// bus. False if the bus is idle (send it now) or nothing more fits.
@@ -219,6 +239,8 @@ impl<F: Flash, L: LedControl, R: Recovery> Shared<F, L, R> {
             Ok(Either::Second(result)) if !self.cancelled(generation) => Ok(result),
             Err(_) => {
                 ACTIVITY.bulk_usb_timeouts.increment();
+                // This host will not send the voltage-off that ends a session.
+                self.voltage_off.store(true, Ordering::SeqCst);
                 Err(())
             }
             _ => Err(()),
@@ -424,6 +446,9 @@ impl<F: Flash, L: LedControl, R: Recovery> Shared<F, L, R> {
                 // from here until the stream ends, so nothing is deferred
                 // after this.
                 self.run_deferred(&mut flash);
+                if self.voltage_off.swap(false, Ordering::SeqCst) {
+                    let _ = ACTIVITY.flash_result(flash.set_voltage(SpiVoltage::Off));
+                }
                 if failed.load(Ordering::Relaxed) {
                     ACTIVITY.bulk_failed.increment();
                     // A USB/interface reset has already installed a fresh
@@ -583,6 +608,97 @@ mod tests {
             index: 0,
             length: 16,
         }
+    }
+    struct Rail(std::rc::Rc<std::cell::Cell<SpiVoltage>>);
+    impl crate::flash::SingleSpi for Rail {
+        fn set_frequency(&mut self, _: u32) -> Result<(), Error> {
+            Ok(())
+        }
+        fn set_voltage(&mut self, voltage: SpiVoltage) -> Result<(), Error> {
+            self.0.set(voltage);
+            Ok(())
+        }
+        fn select(&mut self, _: bool) {}
+        fn blocking_write(&mut self, _: &[u8]) -> Result<(), Error> {
+            Ok(())
+        }
+        fn blocking_read(&mut self, _: &mut [u8]) -> Result<(), Error> {
+            Ok(())
+        }
+        async fn write(&mut self, _: &[u8]) -> Result<(), Error> {
+            Ok(())
+        }
+        async fn read(&mut self, _: &mut [u8]) -> Result<(), Error> {
+            Ok(())
+        }
+    }
+    #[test]
+    fn voltage_does_not_outlive_the_session_that_raised_it() {
+        use embassy_usb::{Handler, types::InterfaceNumber};
+        let rail = std::rc::Rc::new(std::cell::Cell::new(SpiVoltage::Off));
+        let identity = dedi_protocol::identity::DeviceIdentity::from_unique_id([0; 8]);
+        let shared = Shared::<_, _, MockRecovery>::new(
+            crate::flash::SingleFlash::new(Rail(rail.clone())),
+            NoLeds::default(),
+        );
+        let mut handler = crate::handler::DediprogHandler::new(&shared, &identity);
+        let endings: [fn(&mut dyn Handler); 3] = [
+            |handler| handler.configured(true),
+            |handler| handler.set_alternate_setting(InterfaceNumber(0), 0),
+            |handler| handler.suspended(true),
+        ];
+        for end in endings {
+            handler.control_out(request(crate::protocol::CMD_SET_VCC, 0x10), &[]);
+            assert_eq!(rail.get(), SpiVoltage::V3_5);
+            end(&mut handler);
+            assert_eq!(rail.get(), SpiVoltage::Off);
+        }
+    }
+    /// The last block has arrived and the flash is still programming it.
+    #[test]
+    fn unplugging_while_the_flash_is_busy_still_lowers_the_voltage() {
+        use embassy_usb::Handler;
+        use futures::{executor::block_on, poll};
+        struct OneBlock;
+        impl BulkOut for OneBlock {
+            async fn wait_enabled(&mut self) {}
+            async fn read_block(
+                &mut self,
+                _: &mut [u8; 512],
+            ) -> Result<(), embassy_usb::driver::EndpointError> {
+                Ok(())
+            }
+        }
+        let rail = std::rc::Rc::new(std::cell::Cell::new(SpiVoltage::Off));
+        let identity = dedi_protocol::identity::DeviceIdentity::from_unique_id([0; 8]);
+        let shared = Shared::<_, _, MockRecovery>::new(
+            crate::flash::SingleFlash::new(Rail(rail.clone())),
+            NoLeds::default(),
+        );
+        let mut handler = crate::handler::DediprogHandler::new(&shared, &identity);
+        handler.control_out(request(crate::protocol::CMD_SET_VCC, 0x10), &[]);
+        assert!(shared.submit(write()));
+        block_on(async {
+            let mut worker = core::pin::pin!(shared.run(StalledIn, OneBlock));
+            assert!(poll!(worker.as_mut()).is_pending());
+            assert!(shared.control(|_| ()).is_none(), "the stream owns the bus");
+            handler.suspended(true);
+            assert_eq!(rail.get(), SpiVoltage::V3_5, "not under a transfer");
+            let idle = async {
+                while shared.control(|_| ()).is_none() {
+                    embassy_time::Timer::after_millis(1).await;
+                }
+            };
+            assert!(matches!(
+                with_timeout(Duration::from_secs(1), select(worker, idle)).await,
+                Ok(Either::Second(()))
+            ));
+        });
+        assert_eq!(rail.get(), SpiVoltage::Off);
+        // Nothing is left over to surprise the next session.
+        handler.control_out(request(crate::protocol::CMD_SET_VCC, 0x10), &[]);
+        assert!(!shared.voltage_off.load(Ordering::SeqCst));
+        assert_eq!(rail.get(), SpiVoltage::V3_5);
     }
     #[test]
     fn resetting_spi_interface_cancels_old_streams_but_auxiliary_does_not() {

@@ -85,10 +85,18 @@ impl<F: Flash, L: LedControl, R: Recovery> Handler for DediprogHandler<'_, F, L,
     }
     fn reset(&mut self) {
         self.shared.cancel();
+        // A host that vanished never sent its closing voltage-off.
+        self.shared.set_voltage(SpiVoltage::Off);
         R::reset();
         self.response_len = 0;
         self.status = 0;
         self.io_mode = IoMode::Single;
+    }
+    fn suspended(&mut self, suspended: bool) {
+        // Also how an unplugged cable looks to a board with another supply.
+        if suspended {
+            self.shared.set_voltage(SpiVoltage::Off);
+        }
     }
     fn set_alternate_setting(&mut self, interface: embassy_usb::types::InterfaceNumber, _: u8) {
         // Releasing a claimed interface can issue SET_INTERFACE(0), resetting
@@ -160,7 +168,9 @@ impl<F: Flash, L: LedControl, R: Recovery> Handler for DediprogHandler<'_, F, L,
             },
             CMD_READ => self.read_setup(data),
             CMD_WRITE => self.write_setup(data),
-            CMD_SET_VPP | CMD_SET_TARGET | CMD_SET_VCC | CMD_SET_STANDALONE | CMD_SET_HOLD => true,
+            CMD_SET_VCC => SpiVoltage::try_from(req.value)
+                .is_ok_and(|voltage| self.shared.set_voltage(voltage)),
+            CMD_SET_VPP | CMD_SET_TARGET | CMD_SET_STANDALONE | CMD_SET_HOLD => true,
             _ => false,
         };
         Some(if accepted {

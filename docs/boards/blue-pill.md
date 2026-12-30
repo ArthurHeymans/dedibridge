@@ -1,6 +1,6 @@
 # STM32 Blue Pill
 
-[← DediBridge](../../README.md) · [Pico](pico.md) · [CH32V307](ch32v307.md)
+[← DediBridge](../../README.md) · [Pico](pico.md) · [CH32V307](ch32v307.md) · [nanoCH32H417](ch32h417.md)
 
 **Proof of concept** for the STM32F103C8 Blue Pill: full-speed USB,
 SPI2 + DMA, single-lane flash. Uses the official **64 KiB flash / 20 KiB SRAM**

@@ -27,6 +27,34 @@ pub const CMD_SET_SPI_CLK: u8 = 0x61;
 pub const CMD_CHECK_SOCKET: u8 = 0x62;
 
 // =============================================================================
+// SPI voltage codes (wValue for CMD_SET_VCC)
+// =============================================================================
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+#[repr(u16)]
+pub enum SpiVoltage {
+    Off = 0x00,
+    V3_5 = 0x10,
+    V2_5 = 0x11,
+    V1_8 = 0x12,
+}
+
+impl TryFrom<u16> for SpiVoltage {
+    type Error = ();
+
+    fn try_from(code: u16) -> Result<Self, ()> {
+        match code {
+            0x00 => Ok(Self::Off),
+            0x10 => Ok(Self::V3_5),
+            0x11 => Ok(Self::V2_5),
+            0x12 => Ok(Self::V1_8),
+            _ => Err(()),
+        }
+    }
+}
+
+// =============================================================================
 // SPI speed codes (wValue for CMD_SET_SPI_CLK)
 // =============================================================================
 

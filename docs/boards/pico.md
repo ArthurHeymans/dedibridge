@@ -1,6 +1,6 @@
 # Raspberry Pi Pico
 
-[← DediBridge](../../README.md) · [CH32V307](ch32v307.md) · [Blue Pill](blue-pill.md)
+[← DediBridge](../../README.md) · [CH32V307](ch32v307.md) · [Blue Pill](blue-pill.md) · [nanoCH32H417](ch32h417.md)
 
 The **original RP2040 Pico / Pico H**, not Pico W or Pico 2. Full-speed USB,
 PIO + DMA flash engine, single/dual/quad reads. No debug probe is needed when

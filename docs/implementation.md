@@ -6,7 +6,7 @@
 
 All boards share the USB request handler, bulk queue/cancellation logic,
 auxiliary protocol, UART batching/backpressure, and GPIO pulse service.
-CH32 and STM32 also share the single-lane flash engine. Unsupported multi-lane
+The CH32s and STM32 also share the single-lane flash engine. Unsupported multi-lane
 reads are rejected rather than silently performed as single-lane reads.
 SST word programming uses Dediprog bulk AAI mode: each 256-byte data block
 starts an addressed `0xAD` stream, polls WIP between words and ends with WRDI.

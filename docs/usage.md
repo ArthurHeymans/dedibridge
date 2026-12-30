@@ -41,6 +41,10 @@ services.udev.extraRules = ''
 
 ## Program flash
 
+For a 1.8 V flash on the [nanoCH32H417](boards/ch32h417.md#flash-voltage), add
+`voltage=1.8V` to every command, as in `-p dediprog:voltage=1.8V`. Without it,
+the host tools ask for 3.5 V.
+
 ```sh
 flashprog -p dediprog --flash-name
 flashprog -p dediprog -r dump.bin
@@ -64,7 +68,8 @@ work. Read a backup before writing with either tool.
 
 The device identifies as an SF600 (VID:PID `0483:dada`, firmware V7.2.22,
 protocol V3). Its serial and flashprog EEPROM selection ID come from the board's
-unique ID. **Voltage commands do not switch power.** Read the
+unique ID. **Voltage commands do not switch power**, and only the
+[nanoCH32H417](boards/ch32h417.md#flash-voltage) changes its I/O level. Read the
 [wiring precautions](wiring.md) first.
 
 ### Recover an interrupted SPI transfer
