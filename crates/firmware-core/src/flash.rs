@@ -1,4 +1,4 @@
-use crate::protocol::IoMode;
+use crate::protocol::{IoMode, SpiVoltage};
 use embassy_time::{Duration, Instant, Timer};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, defmt::Format)]
@@ -16,6 +16,11 @@ pub enum Error {
 pub trait Flash {
     const IO_MODES: u8;
     fn set_frequency(&mut self, hz: u32) -> Result<(), Error>;
+    /// Set the flash I/O voltage. Boards with fixed 3.3 V I/O accept and ignore
+    /// it. Only called while no bulk stream owns the bus.
+    fn set_voltage(&mut self, _: SpiVoltage) -> Result<(), Error> {
+        Ok(())
+    }
     fn select(&mut self, selected: bool);
     fn transceive(&mut self, command: &[u8], response: &mut [u8]) -> Result<(), Error>;
     #[allow(clippy::too_many_arguments)]
@@ -125,6 +130,10 @@ async fn poll_aai_ready<F: Flash + ?Sized>(
 /// acquire/release include pin muxing: a deasserted CS alone isn't bus isolation.
 pub trait SingleSpi {
     fn set_frequency(&mut self, hz: u32) -> Result<(), Error>;
+    /// See [`Flash::set_voltage`].
+    fn set_voltage(&mut self, _: SpiVoltage) -> Result<(), Error> {
+        Ok(())
+    }
     fn select(&mut self, selected: bool);
     fn blocking_write(&mut self, data: &[u8]) -> Result<(), Error>;
     fn blocking_read(&mut self, data: &mut [u8]) -> Result<(), Error>;
@@ -225,6 +234,9 @@ impl<S: SingleSpi> Flash for SingleFlash<S> {
     fn set_frequency(&mut self, hz: u32) -> Result<(), Error> {
         self.bus
             .set_frequency(hz.clamp(1, crate::config::MAX_SPI_FREQ_HZ))
+    }
+    fn set_voltage(&mut self, voltage: SpiVoltage) -> Result<(), Error> {
+        self.bus.set_voltage(voltage)
     }
     fn select(&mut self, selected: bool) {
         self.bus.select(selected);
