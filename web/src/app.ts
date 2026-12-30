@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-only
-import { Installer } from "./installer.js";
+import { Installer, type Backend } from "./installer.js";
 import {
   FILENAMES,
   MAX_IMAGE_BYTES,
@@ -11,6 +11,36 @@ import {
 import { loadRelease, loadReleaseImage, type Release } from "./releases.js";
 import { requestWch } from "./backends/wch.js";
 import { requestPico } from "./backends/pico.js";
+import { requestLink } from "./backends/wchlink.js";
+
+interface BoardUi {
+  /** The bootloader instructions, by element id. */
+  bootGuide: string;
+  /** The board guide in docs/boards. */
+  docs: string;
+  connectLabel: string;
+  request: () => Promise<Backend>;
+}
+const BOARDS: Record<Board, BoardUi> = {
+  rp2040: {
+    bootGuide: "pico-guide",
+    docs: "pico",
+    connectLabel: "Connect bootloader",
+    request: requestPico,
+  },
+  ch32v307: {
+    bootGuide: "wch-guide",
+    docs: "ch32v307",
+    connectLabel: "Connect bootloader",
+    request: requestWch,
+  },
+  ch32h417: {
+    bootGuide: "link-guide",
+    docs: "ch32h417",
+    connectLabel: "Connect WCH-Link",
+    request: requestLink,
+  },
+};
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -38,6 +68,11 @@ let selected: { image: Image; name: string; bundled: boolean } | undefined;
 let uiBusy = false;
 let installing = false;
 const supported = window.isSecureContext && Boolean(navigator.usb);
+
+/** The image type a board takes, including the dot. */
+function extension(board: Board): string {
+  return FILENAMES[board].slice(FILENAMES[board].lastIndexOf("."));
+}
 
 function log(message: string): void {
   const output = element("log");
@@ -73,12 +108,13 @@ function render(): void {
     "connected",
     installer.connected,
   );
-  element("pico-guide").hidden = board !== "rp2040";
-  element("wch-guide").hidden = board !== "ch32v307";
+  for (const [id, { bootGuide }] of Object.entries(BOARDS))
+    element(bootGuide).hidden = id !== board;
+  controls.connect.textContent = BOARDS[board].connectLabel;
   element("unsupported").hidden = supported;
   const guide = element<HTMLAnchorElement>("board-docs");
-  guide.href = `https://github.com/ArthurHeymans/dedibridge/blob/master/docs/boards/${board === "rp2040" ? "pico" : "ch32v307"}.md`;
-  controls.file.accept = board === "rp2040" ? ".uf2" : ".bin";
+  guide.href = `https://github.com/ArthurHeymans/dedibridge/blob/master/docs/boards/${BOARDS[board].docs}.md`;
+  controls.file.accept = extension(board);
   element("file-format").textContent = `(${controls.file.accept})`;
   const download = element<HTMLAnchorElement>("download");
   download.hidden = !release;
@@ -100,7 +136,7 @@ async function action(operation: () => Promise<void>): Promise<void> {
       element<HTMLDetailsElement>("usb-permissions").open = true;
     status(
       accessDenied
-        ? `${message} See USB access & udev rules below, then reconnect the bootloader after applying the permissions.`
+        ? `${message} See USB access & udev rules below, then reconnect after applying the permissions.`
         : message,
       "error",
     );
@@ -133,7 +169,7 @@ async function setImage(
     `${image.bytes.length.toLocaleString()} bytes · ${source}`;
   element("image-hash").textContent = `SHA-256 ${hash}`;
   status(
-    "Image checked. Connect the bootloader, then confirm the board and erase warning.",
+    "Image checked. Connect the board, then confirm the board and erase warning.",
   );
   log(`Image validated: ${name} · ${source} · SHA-256 ${hash}`);
 }
@@ -182,9 +218,8 @@ controls.file.addEventListener("change", () => {
     return;
   }
   void action(async () => {
-    const extension = board === "rp2040" ? ".uf2" : ".bin";
-    if (!file.name.toLowerCase().endsWith(extension))
-      throw new Error(`Choose a ${extension} file for this board.`);
+    if (!file.name.toLowerCase().endsWith(extension(board)))
+      throw new Error(`Choose a ${extension(board)} file for this board.`);
     if (file.size <= 0 || file.size > MAX_IMAGE_BYTES)
       throw new Error("File is empty or too large.");
     await setImage(
@@ -198,9 +233,9 @@ controls.file.addEventListener("change", () => {
 controls.confirm.addEventListener("change", render);
 controls.connect.addEventListener("click", () => {
   void action(async () => {
-    status("Select the bootloader in the browser USB chooser…");
+    status("Select the device in the browser USB chooser…");
     try {
-      await installer.connect(board === "rp2040" ? requestPico : requestWch);
+      await installer.connect(BOARDS[board].request);
     } catch (error) {
       // NotFoundError alone also covers a board unplugged while opening it.
       if (!/no device selected/i.test(String(error))) throw error;
@@ -208,9 +243,7 @@ controls.connect.addEventListener("click", () => {
       return;
     }
     controls.confirm.checked = false;
-    status(
-      "Bootloader connected. Check the image and confirm before installing.",
-    );
+    status("Connected. Check the image and confirm before installing.");
     log(`Connected: ${installer.deviceName}`);
   });
 });
@@ -228,6 +261,7 @@ controls.install.addEventListener("click", () => {
     installing = true;
     render();
     let lastPhase = "";
+    let firstStage: number | undefined;
     try {
       const result = await installer.install(
         selected.image,
@@ -239,8 +273,11 @@ controls.install.addEventListener("click", () => {
             write: 1,
             verify: 2,
           };
+          // The WCH-Link erases while it writes, so that board starts there.
+          const stage = stages[phase] ?? 0;
+          firstStage ??= stage;
           controls.progress.value =
-            (((stages[phase] ?? 0) + fraction) / 3) * 100;
+            ((stage - firstStage + fraction) / (3 - firstStage)) * 100;
           status(
             `${phase.charAt(0).toUpperCase() + phase.slice(1)} · ${Math.round(fraction * 100)}%`,
           );
@@ -253,7 +290,7 @@ controls.install.addEventListener("click", () => {
       controls.progress.value = 100;
       const message = result.rebooted
         ? "Firmware written and verified. Reboot requested; check that DediBridge enumerates."
-        : "Firmware written and verified, but automatic reboot was not confirmed. Restore boot settings and reset/power-cycle manually.";
+        : "Firmware written and verified, but automatic reboot was not confirmed. Reset or power-cycle the board, with its boot settings restored.";
       status(message, "success");
       log(message);
     } finally {
@@ -266,7 +303,7 @@ controls.stop.addEventListener("click", () => {
   installer.cancel();
   controls.stop.disabled = true;
   status(
-    "Stopping. Firmware may be incomplete; re-enter bootloader mode before retrying.",
+    "Stopping. Firmware may be incomplete; reconnect the board before retrying.",
   );
   log("Stop requested.");
 });
@@ -275,7 +312,7 @@ usbEvents?.addEventListener("disconnect", (event) => {
   const { device } = event as Event & { device: unknown };
   if (!installer.unplugged(device)) return;
   controls.confirm.checked = false;
-  status("The board was unplugged. Connect the bootloader again.");
+  status("The board was unplugged. Connect it again.");
   log("Device unplugged.");
   render();
 });

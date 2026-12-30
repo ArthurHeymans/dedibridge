@@ -10,7 +10,7 @@
     />
     <meta
       name="description"
-      content="Install DediBridge firmware on an original Raspberry Pi Pico or CH32V307VCT6 over USB."
+      content="Install DediBridge firmware on an original Raspberry Pi Pico, CH32V307VCT6 or nanoCH32H417 over USB."
     />
     <title>DediBridge · Firmware installer</title>
     <link rel="stylesheet" href="./style.css" />
@@ -28,7 +28,10 @@
     <main class="shell">
       <section class="intro">
         <h1>Install DediBridge firmware</h1>
-        <p class="lede">Raspberry Pi Pico and CH32V307VCT6 USB installer.</p>
+        <p class="lede">
+          USB installer for the Raspberry Pi Pico, CH32V307VCT6 and
+          nanoCH32H417.
+        </p>
       </section>
       <p id="unsupported" class="warning" hidden>
         USB installation needs HTTPS and desktop Chrome or Edge with WebUSB. You
@@ -52,6 +55,12 @@
               ><input type="radio" name="board" value="ch32v307" /><span
                 ><strong>CH32V307 devboard</strong
                 ><small>CH32V307VCT6 · WCH USB ISP</small></span
+              ><span class="chip" aria-hidden="true">WCH</span></label
+            >
+            <label class="board-option"
+              ><input type="radio" name="board" value="ch32h417" /><span
+                ><strong>nanoCH32H417</strong
+                ><small>CH32H417QEU6 · switches to 1.8 V flash</small></span
               ><span class="chip" aria-hidden="true">WCH</span></label
             >
           </fieldset>
@@ -124,6 +133,25 @@
               never changed.
             </p>
           </div>
+          <div id="link-guide" class="boot-guide" hidden>
+            <h3>Connect the WCHLinkE port</h3>
+            <ol>
+              <li>Disconnect any external target and flash chip.</li>
+              <li>
+                Connect the USB-C port labeled <strong>WCHLinkE</strong> to this
+                computer. No button is needed.
+              </li>
+              <li>
+                Choose the WCH-Link below. Close other programs that use it,
+                such as <code>wlink</code> or <code>probe-rs</code>.
+              </li>
+            </ol>
+            <p class="small muted">
+              Afterwards, connect <strong>USB-FS</strong> to use the programmer.
+              Keep WCHLinkE connected too, because it powers the board.
+              Protected chips are rejected; option bytes are never changed.
+            </p>
+          </div>
           <div class="connection">
             <span
               class="indicator"
@@ -168,7 +196,8 @@
               <strong>Linux:</strong> browser device selection does not grant OS
               access. The Pico bootloader is <code>2e8a:0003</code>; permissions
               for the running DediBridge device (<code>0483:dada</code>) do not
-              cover BOOTSEL mode. WCH ISP also has separate bootloader IDs.
+              cover BOOTSEL mode. WCH ISP and the WCH-LinkE also have their own
+              IDs.
             </p>
             <p>
               <a href="./70-dedibridge.rules" download
@@ -196,8 +225,9 @@ sudo udevadm control --reload-rules</code></pre>
 ];</code></pre>
             <p>
               <strong
-                >After applying the rules, unplug the board and replug it in
-                BOOTSEL/ISP mode, then click Connect bootloader again.</strong
+                >After applying the rules, unplug the board and replug it (in
+                BOOTSEL/ISP mode, if your board needs that), then connect
+                again.</strong
               >
               Use a local desktop session; headless users need an explicit
               device-access group. Do not run your browser as root.
@@ -219,8 +249,9 @@ sudo udevadm control --reload-rules</code></pre>
         <div>
           <h2>Prefer the manual route?</h2>
           <p>
-            Pico: copy the UF2 to <code>RPI-RP2</code> in BOOTSEL mode.<br />CH32:
-            use <code>wchisp flash dedi-ch32v307.bin</code> in ISP mode.
+            Pico: copy the UF2 to <code>RPI-RP2</code> in BOOTSEL mode.<br />CH32V307:
+            use <code>wchisp flash dedi-ch32v307.bin</code> in ISP mode.<br />nanoCH32H417:
+            use <code>wlink flash --address 0x08000000 dedi-ch32h417.bin</code>.
           </p>
         </div>
         <a

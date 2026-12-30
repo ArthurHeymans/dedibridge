@@ -84,6 +84,8 @@ test("firmware bundling copies exact release bytes and rejects checksum tamperin
       ["dedi-ch32v307.bin", new Uint8Array(8)],
       ["dedi-rp2040.elf", new Uint8Array(16)],
       ["dedi-ch32v307.elf", new Uint8Array(16)],
+      ["dedi-ch32h417.bin", new Uint8Array(8)],
+      ["dedi-ch32h417.elf", new Uint8Array(16)],
     ]);
     let sums = "";
     for (const [name, bytes] of files) {

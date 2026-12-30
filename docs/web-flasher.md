@@ -1,14 +1,14 @@
 # Browser firmware installer
 
-[← Building](building.md) · [Pico](boards/pico.md) · [CH32V307](boards/ch32v307.md)
+[← Building](building.md) · [Pico](boards/pico.md) · [CH32V307](boards/ch32v307.md) · [nanoCH32H417](boards/ch32h417.md)
 
 The installer in [`web/`](../web/README.md) is a static **GitHub Pages + WebUSB**
-application for the original RP2040 Pico/Pico H and CH32V307VCT6. Blue Pill is
-out of scope. It installs DediBridge onto the MCU, not onto an external SPI
+application for the original RP2040 Pico/Pico H, CH32V307VCT6 and nanoCH32H417.
+Blue Pill is out of scope. It installs DediBridge onto the MCU, not onto an external SPI
 flash attached to DediBridge.
 
 **Status: USB installation and programmer operation have been tested end to
-end on Pico and CH32V307VCT6.** CI also runs image/protocol tests and headless
+end on Pico, CH32V307VCT6 and nanoCH32H417.** CI also runs image/protocol tests and headless
 browser tests. Successful default-branch and tag builds deploy the installer;
 PRs and other branches never deploy.
 
@@ -21,16 +21,18 @@ is required; Firefox/Safari users retain download/manual-install instructions.
 1. Choose your exact board and the bundled firmware, or explicitly choose a
    trusted local UF2/BIN. Bundled downloads are size-limited and SHA-256 checked.
 2. Disconnect external targets. Enter the factory bootloader manually:
-   **BOOTSEL** on Pico; **BOOT0 high / BOOT1 low at reset** on CH32.
-3. Click **Connect bootloader**, select the USB device, check the detected
-   identity and image, and confirm the erase warning. For CH32, restore BOOT0
+   **BOOTSEL** on Pico; **BOOT0 high / BOOT1 low at reset** on CH32V307. The
+   nanoCH32H417 needs no boot mode: connect its **WCHLinkE** port.
+3. Click **Connect bootloader** (**Connect WCH-Link** on the nanoCH32H417), select the USB device, check the detected
+   identity and image, and confirm the erase warning. For CH32V307, restore BOOT0
    low **without resetting** before installation.
 4. Install. Programming and verification are mandatory; only then is reboot
    requested. A reboot error is distinguished from a programming/verify error.
    Check normal DediBridge enumeration afterwards.
 
 Stop closes the USB session; it cannot undo an erase. Re-enter bootloader mode
-and reconnect before retrying an interrupted install. No automatic reboot from
+(not needed on the nanoCH32H417) and reconnect before retrying an interrupted
+install. No automatic reboot from
 the running DediBridge firmware into its ROM bootloader is assumed.
 
 Windows may need WinUSB on the vendor bootloader interface, **not** the Pico
@@ -38,19 +40,20 @@ mass-storage interface. Linux needs bootloader-specific udev permissions;
 a runtime-only rule does not cover the ROM bootloader. The installer's **USB
 access & udev rules** panel includes the canonical rules download, install/reload
 commands and NixOS setup. It opens automatically on access-denied errors. Apply
-the rules, unplug/replug in BOOTSEL/ISP mode, and reconnect; see
+the rules, replug the board, in BOOTSEL/ISP mode if it needs one, and reconnect; see
 [USB permissions](usage.md#usb-permissions). Manual options:
 
 - Pico: download UF2, hold BOOTSEL while plugging in, copy to `RPI-RP2`.
-- CH32: enter ISP and run `wchisp info`, then
+- CH32V307: enter ISP and run `wchisp info`, then
   `wchisp flash dedi-ch32v307.bin`. See the [board guide](boards/ch32v307.md).
+- nanoCH32H417: `wlink flash --address 0x08000000 dedi-ch32h417.bin`.
 
 ## Implementation and dependencies
 
 The UI is framework-free TypeScript, HTML and CSS. `images.ts` validates inputs;
 `releases.ts` handles same-origin release downloads; `installer.ts` owns the
 single USB session and confirmation/operation gates; independent `backends/`
-adapters implement WCH ISP and PICOBOOT. No CDN scripts, runtime GitHub token,
+adapters implement WCH ISP, the WCH-Link protocol and PICOBOOT. No CDN scripts, runtime GitHub token,
 CORS proxy or backend service are used.
 
 ### CH32V307
@@ -73,6 +76,21 @@ Raw BIN is capped at 192 KiB to fit all supported flash partitions. WCH ISP
 VERIFY is mandatory. The factory bootloader uses its own USB identity, not the
 running DediBridge interface or the board's WCH-Link debugger.
 
+### nanoCH32H417
+
+This board has no practical way into its USB bootloader for a first install. The
+ROM only enters it for an erased chip, a request from running firmware, or D+
+held high at reset, and the board has no button for that. The installer drives the onboard
+WCH-LinkE debug probe instead, following
+[wlink](https://github.com/ch32-rs/wlink). It claims only the probe's vendor
+interface, accepts only a CH32H417QEU6, rejects read or write protection, and
+compares a full readback before restarting the chip. Images are capped at
+256 KiB.
+
+The flash loader that the probe runs on the chip is vendored from wlink under
+MIT. It was tested with probe firmware v3.4. Firmware v3.8 and later use larger
+USB packets; that path follows wlink but has not been tested here.
+
 ### Pico
 
 The MIT-licensed
@@ -92,7 +110,8 @@ explicitly labelled unauthenticated; structural checks are not release signing.
 
 The browser application is **GPL-2.0-only**, separately from DediBridge's
 MIT/Apache firmware. Builds publish the installer and WCH source/build inputs
-alongside the application, plus GPL and Pico's MIT licenses.
+alongside the application, plus GPL and the MIT licenses of the PICOBOOT library
+and the wlink flash loader.
 
 WASM is not required for USB access and is deliberately absent from this
 implementation. A future Rust/WASM backend would need a portable ISP state
@@ -105,7 +124,7 @@ Neither WASM nor JavaScript bypasses browser permissions or OS driver setup.
 CI tests/builds the web app on pushes and PRs, including headless Chromium
 checks at the `/dedibridge/` project path. Firmware is built once. Successful
 default-branch and tag builds publish the matching installer and images on Pages.
-Tag builds also publish Pico ELF/UF2, CH32 ELF/BIN and `SHA256SUMS` as Release assets.
+Tag builds also publish Pico ELF/UF2, both CH32 ELF/BIN pairs and `SHA256SUMS` as Release assets.
 The Pages job downloads those same artifacts, verifies all checksums and image
 structure, generates a manifest with the tag/commit/hash/size, and copies the
 exact bytes into the static site. It does not rebuild firmware or fetch GitHub
@@ -122,8 +141,9 @@ For local commands and code layout, see [`web/README.md`](../web/README.md).
 
 ## Validation coverage
 
-The operator confirmed end-to-end installation and programmer operation on both
-supported boards. This does not assert coverage of every OS/browser version or
+The operator confirmed end-to-end installation and programmer operation on Pico
+and CH32V307VCT6. The nanoCH32H417 was installed from an erased chip with
+Chromium 159 on Linux. This does not assert coverage of every OS/browser version or
 all fault-injection cases. Additional coverage should record exact board,
 bootloader, browser and OS versions and exercise physical disconnects, protected
 or incompatible CH32 configurations, interrupted writes and ROM-bootloader

@@ -66,7 +66,7 @@ export class Installer {
     progress: Progress,
   ): Promise<InstallResult> {
     if (this.busy) throw new Error("An operation is already in progress.");
-    if (!this.backend) throw new Error("Connect a bootloader first.");
+    if (!this.backend) throw new Error("Connect the board first.");
     if (!confirmed || this.backend.board !== image.board)
       throw new Error("Confirm the correct board before installing.");
     const validated = validateImage(image.board, image.bytes);
@@ -86,9 +86,7 @@ export class Installer {
 
   cancel(): void {
     this.abort?.abort(
-      new Error(
-        "Installation stopped. Re-enter bootloader mode before retrying.",
-      ),
+      new Error("Installation stopped. Reconnect the board before retrying."),
     );
     // WebUSB aborts pending transfers by closing the device. Do not try to
     // continue/reconnect midway through an interrupted erase or program.

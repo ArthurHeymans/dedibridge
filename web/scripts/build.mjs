@@ -31,6 +31,7 @@ await writeFile("dist/index.html", html.replace(marker, escapedRules));
 await writeFile("dist/70-dedibridge.rules", rules);
 await cp("LICENSE", "dist/licenses/GPL-2.0.txt");
 await cp("vendor/picoflash/LICENSE", "dist/licenses/picoflash-MIT.txt");
+await cp("vendor/wlink/LICENSE", "dist/licenses/wlink-MIT.txt");
 await writeFile("dist/.nojekyll", "");
 
 // Ship corresponding source/build inputs at the same origin, not merely links
@@ -72,5 +73,5 @@ for (const file of [
 const { dependencies } = metadata;
 await writeFile(
   "dist/sources/README.md",
-  `# Corresponding source and licenses\n\nInstaller: GPL-2.0-only, source/build inputs in installer/.\nWCH ISP: GPL-2.0-only, source/build inputs in wchisp-web/.\nPinned dependency: ${dependencies["wchisp-web"]}\nPICOBOOT: MIT, unmodified source and attribution in installer/vendor/.\n`,
+  `# Corresponding source and licenses\n\nInstaller: GPL-2.0-only, source/build inputs in installer/.\nWCH ISP: GPL-2.0-only, source/build inputs in wchisp-web/.\nPinned dependency: ${dependencies["wchisp-web"]}\nPICOBOOT: MIT, unmodified source and attribution in installer/vendor/.\nCH32H417 flash loader from wlink: MIT, in installer/vendor/.\n`,
 );

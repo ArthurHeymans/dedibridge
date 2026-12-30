@@ -80,12 +80,13 @@ it is the only task that operates on attached hardware. See the
 |---|---|---|
 | Pico | `dedi-rp2040.elf` | `dedi-rp2040.uf2` (BOOTSEL / `RPI-RP2`) |
 | CH32V307 | `dedi-ch32v307.elf` | `dedi-ch32v307.bin` (WCH ISP / `wchisp`) |
+| nanoCH32H417 | `dedi-ch32h417.elf` | none; `dedi-ch32h417.bin` is for the browser installer |
 
 CI includes `SHA256SUMS`; verify downloaded files with `sha256sum --check SHA256SUMS`.
 Pushing a tag runs the checks and publishes these files on that tag's GitHub
 Release. Pushes to master and pull requests provide Actions artifacts instead
-(downloads require GitHub sign-in). Blue Pill and nanoCH32H417 are built and checked but
-are not part of the CI release bundle. The Nix bundle described above is separate.
+(downloads require GitHub sign-in). Blue Pill is built and checked but
+is not part of the CI release bundle. The Nix bundle described above is separate.
 
 Create the release images in `artifacts/` with `cargo xtask artifacts`
 (requires `elf2uf2-rs` 2.2.0 and `llvm-objcopy`; on Debian/Ubuntu install `llvm`).

@@ -34,7 +34,7 @@ export function parseRelease(value: unknown): Release {
     throw new Error("Invalid release manifest.");
   }
   const files = {} as Record<Board, ReleaseFile>;
-  for (const board of ["rp2040", "ch32v307"] as const) {
+  for (const board of Object.keys(FILENAMES) as Board[]) {
     const file = input.files?.[board];
     if (
       !file ||

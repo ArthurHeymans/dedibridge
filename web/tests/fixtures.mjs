@@ -28,6 +28,7 @@ export function manifest() {
     files: {
       rp2040: { name: "dedi-rp2040.uf2", size: 1024, sha256: "b".repeat(64) },
       ch32v307: { name: "dedi-ch32v307.bin", size: 8, sha256: "c".repeat(64) },
+      ch32h417: { name: "dedi-ch32h417.bin", size: 8, sha256: "d".repeat(64) },
     },
   };
 }

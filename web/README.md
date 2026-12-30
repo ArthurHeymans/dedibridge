@@ -1,7 +1,7 @@
 # DediBridge browser installer
 
-Static, framework-free TypeScript + WebUSB. Only the original Pico/Pico H and
-CH32V307VCT6 are enabled. No server, CDN script, runtime token or WASM is needed.
+Static, framework-free TypeScript + WebUSB. Only the original Pico/Pico H,
+CH32V307VCT6 and nanoCH32H417 are enabled. No server, CDN script, runtime token or WASM is needed.
 The browser application is **GPL-2.0-only** (see `LICENSE`), separately from the
 MIT/Apache-licensed DediBridge firmware. PICOBOOT is vendored under MIT; WCH ISP
 uses a commit-pinned, fixed `ArthurHeymans/wchisp-web` fork. Builds ship source,
@@ -39,7 +39,7 @@ npm run firmware -- --input ../artifacts --output dist/firmware \
   --tag v0.1.0 --commit FULL_40_CHARACTER_SOURCE_COMMIT
 ```
 
-The script verifies all four release files against SHA256SUMS and structurally
+The script verifies all six release files against SHA256SUMS and structurally
 validates UF2/BIN before writing a manifest. `npm run build` cleans `dist/`, so
 bundle firmware **after** building. The site uses same-origin relative URLs,
 including under GitHub Pages' `/dedibridge/` project path. Browser downloads are
@@ -56,11 +56,13 @@ Checksums are not independent authentication of a compromised release/site.
 - UF2 must be RP2040-family, complete, contiguous from flash offset zero, with
   non-overlapping 256-byte blocks entirely within the original Pico's 2 MiB.
 - Raw CH32 BIN cannot prove its target identity. Local image selection is
-  explicitly unauthenticated. The connected chip must identify as VCT6;
-  protected flash and the incompatible 32 KiB SRAM partition are rejected.
-  BIN is capped at 192 KiB to fit every supported flash partition. No option
+  explicitly unauthenticated. The connected chip must identify as a
+  CH32V307VCT6 or CH32H417QEU6, and protected flash is rejected. The CH32V307's
+  incompatible 32 KiB SRAM partition is rejected too. Its BIN is capped at
+  192 KiB to fit every flash partition, and the CH32H417's at 256 KiB. No option
   bytes or protection settings are changed.
-- WCH ISP VERIFY and Pico byte-for-byte flash readback are mandatory. Reboot
+- WCH ISP VERIFY, or a byte-for-byte flash readback on Pico and nanoCH32H417, is
+  mandatory. Reboot
   failures are distinguished from verification failures; actual runtime
   enumeration is not inferred from a disconnect or reset command.
 - Desktop Chrome/Edge first. Windows may need WinUSB on the vendor bootloader
@@ -72,7 +74,7 @@ Checksums are not independent authentication of a compromised release/site.
   the same rule input.
 
 USB installation and programmer operation have been tested end to end on
-Pico and CH32V307VCT6. Mock tests additionally cover invalid images, failed
+Pico, CH32V307VCT6 and nanoCH32H417. Mock tests additionally cover invalid images, failed
 transfers and cancellation; see the [validation notes](../docs/web-flasher.md).
 
 ## Deployment
