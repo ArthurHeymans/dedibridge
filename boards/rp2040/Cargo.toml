@@ -22,5 +22,5 @@ embedded-io-async = "0.7"
 cortex-m = { version = "0.7", features = ["inline-asm"] }
 cortex-m-rt = "0.7"
 panic-probe = { version = "1", features = ["print-defmt"] }
-pio = "0.3"
+pio = "0.4"
 fixed = "1"
