@@ -81,6 +81,7 @@ export async function requestPico(): Promise<Backend> {
       install: (image, progress, signal) =>
         installPico(connection, image, progress, signal),
       close,
+      device: pico.device,
     };
   } catch (error) {
     await close();

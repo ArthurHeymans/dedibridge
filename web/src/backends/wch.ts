@@ -36,7 +36,14 @@ export function checkWchDevice(info: ConnectedChip): void {
 }
 
 export async function requestWch(): Promise<Backend> {
-  const transport = await WebUsbTransport.request();
+  if (!navigator.usb) throw new Error("WebUSB is not available.");
+  const device = await navigator.usb.requestDevice({
+    filters: WebUsbTransport.DEFAULT_VENDOR_IDS.map((vendorId) => ({
+      vendorId,
+      productId: WebUsbTransport.DEFAULT_PRODUCT_ID,
+    })),
+  });
+  const transport = await WebUsbTransport.openDevice(device);
   const isp = new WchIspFlasher(transport);
   try {
     const info = await isp.connect();
@@ -69,6 +76,7 @@ export async function requestWch(): Promise<Backend> {
         }
       },
       close: () => isp.close(),
+      device,
     };
   } catch (error) {
     await isp.close();

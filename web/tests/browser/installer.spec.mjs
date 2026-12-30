@@ -76,9 +76,18 @@ async function mockWch(page, { chipId = 0x70, stallWrite = false } = {}) {
           };
         },
       };
-      Object.defineProperty(navigator, "usb", {
-        value: { requestDevice: async () => device },
-      });
+      const usb = new EventTarget();
+      usb.requestDevice = async () => {
+        if (window.cancelChooser)
+          throw new DOMException(
+            "Failed to execute 'requestDevice' on 'USB': No device selected.",
+            "NotFoundError",
+          );
+        return device;
+      };
+      window.unplug = () =>
+        usb.dispatchEvent(Object.assign(new Event("disconnect"), { device }));
+      Object.defineProperty(navigator, "usb", { value: usb });
     },
     { chipId, stallWrite },
   );
@@ -154,7 +163,7 @@ test("Pico access denied opens actionable bootloader udev help", async ({
       ],
     };
     Object.defineProperty(navigator, "usb", {
-      value: {
+      value: Object.assign(new EventTarget(), {
         requestDevice: async () => ({
           opened: false,
           vendorId: 0x2e8a,
@@ -168,7 +177,7 @@ test("Pico access denied opens actionable bootloader udev help", async ({
           },
           async close() {},
         }),
-      },
+      }),
     });
   });
   await openLocalBuild(page);
@@ -339,4 +348,94 @@ test("Stop closes an in-flight write and never verifies or reboots afterward", a
   expect(commands).not.toContain(0xa6);
   expect(commands).not.toContain(0xa2);
   await expect(page.locator("#install")).toBeDisabled();
+});
+
+test("the page follows a board choice the browser restored on reload", async ({
+  page,
+}) => {
+  // Firefox does this. Chromium does not, so change the initial choice.
+  await page.route("**/dedibridge/", async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text())
+      .replace('value="rp2040" checked', 'value="rp2040"')
+      .replace('value="ch32v307"', 'value="ch32v307" checked');
+    await route.fulfill({ response, body: html });
+  });
+  await openLocalBuild(page);
+  await expect(page.locator("#wch-guide")).toBeVisible();
+  await expect(page.locator("#pico-guide")).toBeHidden();
+  await expect(page.locator("#file")).toHaveAttribute("accept", ".bin");
+});
+
+test("the erase confirmation is only offered once it can count", async ({
+  page,
+}) => {
+  await mockWch(page);
+  await openLocalBuild(page);
+  await loadWchImage(page);
+  await expect(page.locator("#confirm")).toBeDisabled();
+  await page.locator("#connect").click();
+  await page.locator("#confirm").check();
+  await expect(page.locator("#install")).toBeEnabled();
+});
+
+test("unplugging an idle board allows connecting again", async ({ page }) => {
+  await mockWch(page);
+  await openLocalBuild(page);
+  await loadWchImage(page);
+  await page.locator("#connect").click();
+  await expect(page.locator("#device")).toContainText("CH32V307VCT6");
+  await page.locator("#confirm").check();
+  await page.evaluate(() => window.unplug());
+  await expect(page.locator("#device")).toHaveText("Not connected");
+  await expect(page.getByRole("status")).toContainText("unplugged");
+  await expect(page.locator("#confirm")).not.toBeChecked();
+  await expect(page.locator("#install")).toBeDisabled();
+  await expect(page.locator("#connect")).toBeEnabled();
+});
+
+test("closing the USB chooser is not an error", async ({ page }) => {
+  await mockWch(page);
+  await openLocalBuild(page);
+  await loadWchImage(page);
+  await page.evaluate(() => (window.cancelChooser = true));
+  await page.locator("#connect").click();
+  await expect(page.getByRole("status")).toHaveText("No device chosen.");
+  await expect(page.getByRole("status")).toHaveAttribute("data-kind", "info");
+});
+
+test("the bundled firmware button only offers a change", async ({ page }) => {
+  await mockRelease(page);
+  await page.goto("./");
+  await expect(page.locator("#use-release")).toHaveText(
+    "Bundled firmware selected",
+  );
+  await expect(page.locator("#use-release")).toBeDisabled();
+  await page.locator("#file").setInputFiles({
+    name: "mine.uf2",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(uf2()),
+  });
+  await expect(page.locator("#image-name")).toHaveText("mine.uf2");
+  await page.locator("#use-release").click();
+  await expect(page.locator("#image-name")).toHaveText("dedi-rp2040.uf2");
+  await expect(page.locator("#file")).toHaveValue("");
+});
+
+test("the board guide link names this repository's branch and a real file", async ({
+  page,
+}) => {
+  await openLocalBuild(page);
+  for (const [radio, guide] of [
+    [/Raspberry Pi Pico/, "pico"],
+    [/CH32V307 devboard/, "ch32v307"],
+  ]) {
+    await page.getByRole("radio", { name: radio }).check();
+    const path = `docs/boards/${guide}.md`;
+    await expect(page.locator("#board-docs")).toHaveAttribute(
+      "href",
+      `https://github.com/ArthurHeymans/dedibridge/blob/master/${path}`,
+    );
+    await readFile(new URL(`../../../${path}`, import.meta.url));
+  }
 });
