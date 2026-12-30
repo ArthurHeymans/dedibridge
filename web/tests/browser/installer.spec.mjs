@@ -429,6 +429,7 @@ test("the board guide link names this repository's branch and a real file", asyn
   for (const [radio, guide] of [
     [/Raspberry Pi Pico/, "pico"],
     [/CH32V307 devboard/, "ch32v307"],
+    [/nanoCH32H417/, "ch32h417"],
   ]) {
     await page.getByRole("radio", { name: radio }).check();
     const path = `docs/boards/${guide}.md`;

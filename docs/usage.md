@@ -5,8 +5,8 @@
 ## USB permissions
 
 `udev/70-dedibridge.rules` grants the active desktop user access to the runtime
-(`0483:dada`), Pico BOOTSEL (`2e8a:0003`) and WCH ISP (`4348:55e0` / `1a86:55e0`)
-USB devices. Selecting a device in the browser does not grant these OS permissions.
+(`0483:dada`), Pico BOOTSEL (`2e8a:0003`), WCH ISP (`4348:55e0` / `1a86:55e0`)
+and WCH-LinkE (`1a86:8010`) USB devices. Selecting a device in the browser does not grant these OS permissions.
 On systemd Linux, install it from the repository root:
 
 ```sh

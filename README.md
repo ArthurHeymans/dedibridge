@@ -19,13 +19,13 @@ Successor to [DediPico](https://github.com/ArthurHeymans/dedipico) and
 
 ## Use it
 
-Download Pico UF2 or CH32V307 ISP BIN images from
+Download Pico UF2 or CH32 BIN images from
 [Releases](https://github.com/ArthurHeymans/dedibridge/releases) or the
 `dedibridge-firmware` [CI artifact](https://github.com/ArthurHeymans/dedibridge/actions).
-Install either board directly from the
+Install these boards directly from the
 [browser installer](https://arthurheymans.github.io/dedibridge/).
-USB installation and programmer operation have been tested end to end on Pico
-and CH32V307VCT6. See [installer documentation](docs/web-flasher.md).
+USB installation and programmer operation have been tested end to end on Pico,
+CH32V307VCT6 and nanoCH32H417. See [installer documentation](docs/web-flasher.md).
 
 Flash your board using its guide above, then:
 

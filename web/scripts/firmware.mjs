@@ -4,13 +4,15 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { validateImage } from "../src/images.ts";
+import { FILENAMES, validateImage } from "../src/images.ts";
 
 const expected = [
   "dedi-rp2040.elf",
   "dedi-rp2040.uf2",
   "dedi-ch32v307.elf",
   "dedi-ch32v307.bin",
+  "dedi-ch32h417.elf",
+  "dedi-ch32h417.bin",
 ];
 
 export async function bundleFirmware({ input, output, tag, commit }) {
@@ -48,13 +50,9 @@ export async function bundleFirmware({ input, output, tag, commit }) {
     }
     contents.set(name, bytes);
   }
-  validateImage("rp2040", contents.get("dedi-rp2040.uf2"));
-  validateImage("ch32v307", contents.get("dedi-ch32v307.bin"));
   const files = {};
-  for (const [board, name] of [
-    ["rp2040", "dedi-rp2040.uf2"],
-    ["ch32v307", "dedi-ch32v307.bin"],
-  ]) {
+  for (const [board, name] of Object.entries(FILENAMES)) {
+    validateImage(board, contents.get(name));
     files[board] = {
       name,
       size: contents.get(name).length,

@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-only
-export type Board = "rp2040" | "ch32v307";
+export type Board = "rp2040" | "ch32v307" | "ch32h417";
 export const FLASH_START = 0x10000000;
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // UF2 has 2x overhead for the 2 MiB Pico.
 export const FILENAMES: Record<Board, string> = {
   rp2040: "dedi-rp2040.uf2",
   ch32v307: "dedi-ch32v307.bin",
+  ch32h417: "dedi-ch32h417.bin",
 };
+// The smallest CH32V307 flash partition, and the CH32H417 firmware's region.
+// The V307 adapter also rejects the 32 KiB SRAM partition; it cannot run this
+// firmware safely.
+const MAX_BIN_KIB = { ch32v307: 192, ch32h417: 256 };
 
 export interface Image {
   board: Board;
@@ -22,12 +27,11 @@ export function validateImage(board: Board, source: Uint8Array): Image {
     source.length <= MAX_IMAGE_BYTES, "Image is empty or too large.");
   const bytes = Uint8Array.from(source);
   const view = new DataView(bytes.buffer);
-  if (board === "ch32v307") {
-    // Stay within the smallest supported flash partition. The adapter also
-    // rejects the 32 KiB SRAM partition; it cannot run this firmware safely.
+  if (board === "ch32v307" || board === "ch32h417") {
+    const limit = MAX_BIN_KIB[board] * 1024;
     require(bytes.length >= 4 &&
       bytes.length <=
-        192 * 1024, "CH32 image must be a raw BIN of 4–196608 bytes.");
+        limit, `CH32 image must be a raw BIN of 4–${limit} bytes.`);
     require(view.getUint32(0, true) !== 0x464c457f &&
       view.getUint32(0, true) !==
         0x0a324655, "Choose the CH32 BIN, not an ELF or Pico UF2.");

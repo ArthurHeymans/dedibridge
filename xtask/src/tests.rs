@@ -116,7 +116,7 @@ fn host_arguments_are_forwarded_without_parsing_or_shell_expansion() {
 fn release_bundle_targets_pico_and_ch32_but_checks_still_cover_blue_pill() {
     assert_eq!(
         Board::RELEASE.map(|board| board.config().package),
-        ["dedi-rp2040", "dedi-ch32v307"]
+        ["dedi-rp2040", "dedi-ch32v307", "dedi-ch32h417"]
     );
     assert!(
         Board::ALL

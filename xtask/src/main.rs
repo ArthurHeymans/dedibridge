@@ -36,7 +36,7 @@ enum Task {
     Test,
     /// Check formatting, host and firmware Clippy, and all firmware builds.
     Check,
-    /// Package Pico and CH32V307 release ELFs, the Pico UF2 and the CH32 ISP binary.
+    /// Package the release ELFs, the Pico UF2 and the CH32 binaries.
     Artifacts,
     /// Run dedibridgectl, forwarding all remaining arguments unchanged.
     Host {
@@ -97,7 +97,7 @@ impl Board {
         Self::Ch32v307,
         Self::Ch32h417,
     ];
-    const RELEASE: [Self; 2] = [Self::Rp2040, Self::Ch32v307];
+    const RELEASE: [Self; 3] = [Self::Rp2040, Self::Ch32v307, Self::Ch32h417];
 
     fn config(self) -> BoardConfig {
         match self {
@@ -290,11 +290,14 @@ impl Workspace {
             .arg(output.join("dedi-rp2040.uf2")))?;
         // Use load addresses, including the RAM .data initializer in flash.
         // Do not dump just .text or the ELF's virtual-address range.
-        run(self
-            .command("llvm-objcopy")
-            .args(["-O", "binary"])
-            .arg(output.join("dedi-ch32v307.elf"))
-            .arg(output.join("dedi-ch32v307.bin")))
+        for board in ["dedi-ch32v307", "dedi-ch32h417"] {
+            run(self
+                .command("llvm-objcopy")
+                .args(["-O", "binary"])
+                .arg(output.join(format!("{board}.elf")))
+                .arg(output.join(format!("{board}.bin"))))?;
+        }
+        Ok(())
     }
 
     fn execute(&self, task: Task) -> Result<()> {
