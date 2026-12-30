@@ -50,6 +50,7 @@ enum Board {
     Rp2040,
     Stm32f103,
     Ch32v307,
+    Ch32h417,
 }
 
 /// Every board builds an optimized image; there is no debug firmware profile.
@@ -74,12 +75,12 @@ impl Profile {
 enum Target {
     /// A target built into stable Rust, by its triple.
     Builtin(&'static str),
-    /// CH32V307's custom JSON target. It builds `core` from source with the
+    /// A CH32's custom JSON target. It builds `core` from source with the
     /// dated nightly pinned in `CH32_TOOLCHAIN_FILE`.
-    Ch32,
+    Ch32(&'static str),
 }
 
-const CH32_TARGET: &str = "boards/ch32v307/riscv32imfc-unknown-none-elf.json";
+/// Shared by every CH32 board.
 const CH32_TOOLCHAIN_FILE: &str = "boards/ch32v307/rust-toolchain.toml";
 
 struct BoardConfig {
@@ -90,7 +91,12 @@ struct BoardConfig {
 }
 
 impl Board {
-    const ALL: [Self; 3] = [Self::Rp2040, Self::Stm32f103, Self::Ch32v307];
+    const ALL: [Self; 4] = [
+        Self::Rp2040,
+        Self::Stm32f103,
+        Self::Ch32v307,
+        Self::Ch32h417,
+    ];
     const RELEASE: [Self; 2] = [Self::Rp2040, Self::Ch32v307];
 
     fn config(self) -> BoardConfig {
@@ -109,9 +115,15 @@ impl Board {
             },
             Self::Ch32v307 => BoardConfig {
                 package: "dedi-ch32v307",
-                target: Target::Ch32,
+                target: Target::Ch32("boards/ch32v307/riscv32imfc-unknown-none-elf.json"),
                 profile: Profile::Release,
                 chip: "CH32V307VCT6",
+            },
+            Self::Ch32h417 => BoardConfig {
+                package: "dedi-ch32h417",
+                target: Target::Ch32("boards/ch32h417/riscv32imafc-unknown-none-elf.json"),
+                profile: Profile::Release,
+                chip: "CH32H417QEU6",
             },
         }
     }
@@ -156,10 +168,10 @@ impl Workspace {
             Target::Builtin(triple) => {
                 command.args(["+stable", subcommand, "--target", triple]);
             }
-            Target::Ch32 => {
+            Target::Ch32(target) => {
                 command
                     .arg(format!("+{}", self.ch32_toolchain()?))
-                    .args([subcommand, "--target", CH32_TARGET])
+                    .args([subcommand, "--target", target])
                     .args(["-Zbuild-std=core", "-Zjson-target-spec"]);
             }
         }

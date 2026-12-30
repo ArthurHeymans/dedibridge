@@ -249,11 +249,43 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "ch32-hal"
+version = "0.1.0-h417"
+source = "git+https://github.com/ArthurHeymans/ch32-hal?rev=fc13daa2aefda74c86d04589f8575afb9a6199ee#fc13daa2aefda74c86d04589f8575afb9a6199ee"
+dependencies = [
+ "bitmaps",
+ "ch32-metapac 0.3.0",
+ "critical-section",
+ "embassy-futures",
+ "embassy-hal-internal 0.5.0",
+ "embassy-net-driver",
+ "embassy-net-driver-channel",
+ "embassy-sync",
+ "embassy-time",
+ "embassy-time-driver",
+ "embassy-time-queue-utils",
+ "embassy-usb-driver 0.3.0",
+ "embedded-can",
+ "embedded-hal 1.0.0",
+ "embedded-hal-async",
+ "embedded-hal-nb",
+ "embedded-storage",
+ "futures",
+ "nb 1.1.0",
+ "proc-macro2",
+ "qingke 0.8.4",
+ "qingke-rt 0.8.4",
+ "quote",
+ "rand_core 0.6.4",
+ "sdio-host 0.5.0",
+]
+
+[[package]]
+name = "ch32-hal"
 version = "0.1.0"
 source = "git+https://github.com/ArthurHeymans/ch32-hal?rev=23f0e114431a4b7920727214b530a8f99a85fadb#23f0e114431a4b7920727214b530a8f99a85fadb"
 dependencies = [
  "bitmaps",
- "ch32-metapac",
+ "ch32-metapac 0.1.2",
  "critical-section",
  "embassy-futures",
  "embassy-hal-internal 0.3.0",
@@ -263,7 +295,7 @@ dependencies = [
  "embassy-time",
  "embassy-time-driver",
  "embassy-time-queue-utils",
- "embassy-usb-driver",
+ "embassy-usb-driver 0.2.2",
  "embedded-can",
  "embedded-hal 0.2.7",
  "embedded-hal 1.0.0",
@@ -273,8 +305,8 @@ dependencies = [
  "futures",
  "nb 1.1.0",
  "proc-macro2",
- "qingke",
- "qingke-rt",
+ "qingke 0.7.0",
+ "qingke-rt 0.7.0",
  "quote",
  "rand_core 0.6.4",
  "sdio-host 0.5.0",
@@ -285,6 +317,16 @@ name = "ch32-metapac"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b7dc7dd8cf8ab9b6ab9dda79f7d2b3f974acee4111634792ca713c45f801699d"
+dependencies = [
+ "cortex-m",
+ "riscv 0.16.1",
+ "vcell",
+]
+
+[[package]]
+name = "ch32-metapac"
+version = "0.3.0"
+source = "git+https://github.com/ch32-rs/ch32-metapac?rev=614eb2b737089e9bb95b5da360f115a18ff3c562#614eb2b737089e9bb95b5da360f115a18ff3c562"
 dependencies = [
  "cortex-m",
  "riscv 0.16.1",
@@ -501,10 +543,29 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "80a4af69c60438a1a82af89d362f4729fd38db7b73f305a237636fad31ceb2bf"
 
 [[package]]
+name = "dedi-ch32h417"
+version = "0.1.0"
+dependencies = [
+ "ch32-hal 0.1.0-h417",
+ "critical-section",
+ "dedi-core",
+ "dedi-protocol",
+ "defmt-rtt",
+ "embassy-executor",
+ "embassy-sync",
+ "embassy-time",
+ "embassy-usb",
+ "embassy-usb-driver 0.3.0",
+ "panic-halt",
+ "qingke-rt 0.8.4",
+ "static_cell",
+]
+
+[[package]]
 name = "dedi-ch32v307"
 version = "0.1.0"
 dependencies = [
- "ch32-hal",
+ "ch32-hal 0.1.0",
  "critical-section",
  "dedi-core",
  "dedi-protocol",
@@ -517,8 +578,8 @@ dependencies = [
  "embedded-hal 1.0.0",
  "panic-halt",
  "portable-atomic",
- "qingke",
- "qingke-rt",
+ "qingke 0.7.0",
+ "qingke-rt 0.7.0",
  "static_cell",
 ]
 
@@ -795,7 +856,7 @@ dependencies = [
  "embassy-time",
  "embassy-time-driver",
  "embassy-time-queue-utils",
- "embassy-usb-driver",
+ "embassy-usb-driver 0.2.2",
  "embedded-hal 0.2.7",
  "embedded-hal 1.0.0",
  "embedded-hal-async",
@@ -838,7 +899,7 @@ dependencies = [
  "embassy-time",
  "embassy-time-driver",
  "embassy-time-queue-utils",
- "embassy-usb-driver",
+ "embassy-usb-driver 0.2.2",
  "embassy-usb-synopsys-otg",
  "embedded-can",
  "embedded-hal 0.2.7",
@@ -926,7 +987,7 @@ dependencies = [
  "embassy-net-driver-channel",
  "embassy-sync",
  "embassy-time",
- "embassy-usb-driver",
+ "embassy-usb-driver 0.2.2",
  "embedded-io-async 0.7.0",
  "heapless",
 ]
@@ -942,6 +1003,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "embassy-usb-driver"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "709b49b63e9d407dec4a3fb227d212f0469d885ecf0496fb7a2dc1dbbdd678c7"
+
+[[package]]
 name = "embassy-usb-synopsys-otg"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -950,7 +1017,7 @@ dependencies = [
  "critical-section",
  "embassy-sync",
  "embassy-time",
- "embassy-usb-driver",
+ "embassy-usb-driver 0.2.2",
  "portable-atomic",
 ]
 
@@ -1725,13 +1792,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "qingke"
+version = "0.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8d0b8e7dff283029f4c4b75c1301acbfaf7ad5dbd3d16a72f35822697949b879"
+dependencies = [
+ "bit_field",
+ "cfg-if",
+ "critical-section",
+ "riscv 0.16.1",
+]
+
+[[package]]
 name = "qingke-rt"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f3f5debfcb74752c0949a1f2700e5c98a34ae06174b6551034d99de0d12f13c"
 dependencies = [
- "qingke",
- "qingke-rt-macros",
+ "qingke 0.7.0",
+ "qingke-rt-macros 0.7.0",
+]
+
+[[package]]
+name = "qingke-rt"
+version = "0.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6933982ef8203cec76e725e9352c6c916f9d6694dd36025a4e6c333026c03182"
+dependencies = [
+ "qingke 0.8.4",
+ "qingke-rt-macros 0.8.4",
 ]
 
 [[package]]
@@ -1739,6 +1828,18 @@ name = "qingke-rt-macros"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e26f9a1d7490c8c7e75ef095511c8b146a2958f27e4e3e9d3ce2411d948f07ff"
+dependencies = [
+ "proc-macro-error",
+ "proc-macro2",
+ "quote",
+ "syn 1.0.109",
+]
+
+[[package]]
+name = "qingke-rt-macros"
+version = "0.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8d8e117f8d75fbf3a8411dc5d740e6517cbdeeee4a500bf431bef30bdab62f15"
 dependencies = [
  "proc-macro-error",
  "proc-macro2",

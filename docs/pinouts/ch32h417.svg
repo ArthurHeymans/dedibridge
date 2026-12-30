@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1010" role="img" aria-labelledby="title desc">
+<title id="title">nanoCH32H417 — DediBridge pinout</title>
+<desc id="desc">CH32H417QEU6 · component side · USB-C ports at left · names as printed on the board. Functions are labeled in text and grouped by color. See the board guide for wiring precautions and a text pin table.</desc>
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172b3a; }
+.paper { fill: #f8fafc; stroke: #d8e2eb; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 2px; fill: #527084; }
+.title { font-size: 32px; font-weight: 750; }
+.subtitle { font-size: 16px; fill: #526777; }
+.label { font-size: 15px; font-weight: 600; }
+.pin { font-family: ui-monospace, monospace; font-size: 14px; font-weight: 700; }
+.number { font-family: ui-monospace, monospace; font-size: 12px; fill: #526777; }
+.muted { fill: #647988; }
+.panel { fill: white; stroke: #d8e2eb; }
+.board { fill: #15584d; stroke: #0e4038; stroke-width: 2; }
+.board-text { fill: #f0fdf4; font-size: 15px; font-weight: 700; }
+.chip { fill: #213541; stroke: #8bb3ab; }
+.spi rect, .spi circle { fill: #dbeafe; stroke: #93b6df; }
+.spi text { fill: #17477b; }
+.uart rect, .uart circle { fill: #e0e7ff; stroke: #aaaee1; }
+.uart text { fill: #373b83; }
+.control rect, .control circle { fill: #fef3c7; stroke: #dfc77d; }
+.control text { fill: #72500c; }
+.led rect, .led circle { fill: #fce7f3; stroke: #dbadca; }
+.led text { fill: #833d67; }
+.power rect, .power circle { fill: #dcfce7; stroke: #91c4a1; }
+.power text { fill: #255d38; }
+.usb rect, .usb circle { fill: #cffafe; stroke: #83c7d0; }
+.usb text { fill: #165d68; }
+.idle rect, .idle circle { fill: #edf2f6; stroke: #d8e2eb; }
+.idle text { fill: #526777; }
+</style>
+<rect x="1" y="1" width="1078" height="1008" rx="22" class="paper"/>
+<text x="40" y="42" class="eyebrow" text-anchor="start">DEDIBRIDGE / WIRING GUIDE</text>
+<text x="40" y="86" class="title" text-anchor="start">nanoCH32H417</text>
+<text x="40" y="118" class="subtitle" text-anchor="start">CH32H417QEU6 · component side · USB-C ports at left · names as printed on the board</text>
+<g class="spi"><rect x="40" y="145" width="14" height="14" rx="4"/></g>
+<text x="63" y="158" class="pin" text-anchor="start">SPI flash</text>
+<g class="uart"><rect x="210" y="145" width="14" height="14" rx="4"/></g>
+<text x="233" y="158" class="pin" text-anchor="start">UART</text>
+<g class="control"><rect x="345" y="145" width="14" height="14" rx="4"/></g>
+<text x="368" y="158" class="pin" text-anchor="start">Board control</text>
+<g class="led"><rect x="565" y="145" width="14" height="14" rx="4"/></g>
+<text x="588" y="158" class="pin" text-anchor="start">LEDs</text>
+<g class="power"><rect x="700" y="145" width="14" height="14" rx="4"/></g>
+<text x="723" y="158" class="pin" text-anchor="start">Power / GND</text>
+<g class="usb"><rect x="920" y="145" width="14" height="14" rx="4"/></g>
+<text x="943" y="158" class="pin" text-anchor="start">USB</text>
+<rect x="40" y="330" width="1000" height="330" rx="18" class="board"/>
+<g class="power"><circle cx="72.0" cy="354" r="10"/>
+<text x="72.0" y="294" class="label" text-anchor="start" transform="rotate(-45 72.0 294)">Flash GND</text>
+</g>
+<path d="M72.0 344V300" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="72.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">GND</text>
+<g class="spi"><circle cx="105.5" cy="354" r="10"/>
+<text x="105.5" y="294" class="label" text-anchor="start" transform="rotate(-45 105.5 294)">Flash CS#</text>
+</g>
+<path d="M105.5 344V300" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="105.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">D0</text>
+<g class="spi"><circle cx="139.0" cy="354" r="10"/>
+<text x="139.0" y="294" class="label" text-anchor="start" transform="rotate(-45 139.0 294)">Flash MOSI</text>
+</g>
+<path d="M139.0 344V300" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="139.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">C12</text>
+<g class="spi"><circle cx="172.5" cy="354" r="10"/>
+<text x="172.5" y="294" class="label" text-anchor="start" transform="rotate(-45 172.5 294)">Flash MISO</text>
+</g>
+<path d="M172.5 344V300" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="172.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">C11</text>
+<g class="idle"><circle cx="206.0" cy="354" r="10"/>
+</g>
+<text x="206.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">A14</text>
+<g class="idle"><circle cx="239.5" cy="354" r="10"/>
+</g>
+<text x="239.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">A15</text>
+<g class="spi"><circle cx="273.0" cy="354" r="10"/>
+<text x="273.0" y="294" class="label" text-anchor="start" transform="rotate(-45 273.0 294)">Flash SCK</text>
+</g>
+<path d="M273.0 344V300" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="273.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">C10</text>
+<g class="idle"><circle cx="306.5" cy="354" r="10"/>
+</g>
+<text x="306.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">A13</text>
+<g class="uart"><circle cx="340.0" cy="354" r="10"/>
+<text x="340.0" y="294" class="label" text-anchor="start" transform="rotate(-45 340.0 294)">UART RX ← target TX</text>
+</g>
+<path d="M340.0 344V300" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="340.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">A8</text>
+<g class="idle"><circle cx="373.5" cy="354" r="10"/>
+</g>
+<text x="373.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">C9</text>
+<g class="idle"><circle cx="407.0" cy="354" r="10"/>
+</g>
+<text x="407.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">C8</text>
+<g class="idle"><circle cx="440.5" cy="354" r="10"/>
+</g>
+<text x="440.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">C7</text>
+<g class="idle"><circle cx="474.0" cy="354" r="10"/>
+</g>
+<text x="474.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">C6</text>
+<g class="power"><circle cx="606.0" cy="354" r="10"/>
+<text x="606.0" y="294" class="label" text-anchor="start" transform="rotate(-45 606.0 294)">3.3 V output</text>
+</g>
+<path d="M606.0 344V300" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="606.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">3V3</text>
+<g class="idle"><circle cx="639.5" cy="354" r="10"/>
+</g>
+<text x="639.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">F2</text>
+<g class="idle"><circle cx="673.0" cy="354" r="10"/>
+</g>
+<text x="673.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">D14</text>
+<g class="idle"><circle cx="706.5" cy="354" r="10"/>
+</g>
+<text x="706.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">D12</text>
+<g class="idle"><circle cx="740.0" cy="354" r="10"/>
+</g>
+<text x="740.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">D15</text>
+<g class="idle"><circle cx="773.5" cy="354" r="10"/>
+</g>
+<text x="773.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">D13</text>
+<g class="idle"><circle cx="807.0" cy="354" r="10"/>
+</g>
+<text x="807.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">D11</text>
+<g class="idle"><circle cx="840.5" cy="354" r="10"/>
+</g>
+<text x="840.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">D10</text>
+<g class="idle"><circle cx="874.0" cy="354" r="10"/>
+</g>
+<text x="874.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">E15</text>
+<g class="idle"><circle cx="907.5" cy="354" r="10"/>
+</g>
+<text x="907.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">E14</text>
+<g class="idle"><circle cx="941.0" cy="354" r="10"/>
+</g>
+<text x="941.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">E13</text>
+<g class="idle"><circle cx="974.5" cy="354" r="10"/>
+</g>
+<text x="974.5" y="381" class="board-text" text-anchor="middle" style="font-size:12px">E12</text>
+<g class="idle"><circle cx="1008.0" cy="354" r="10"/>
+</g>
+<text x="1008.0" y="381" class="board-text" text-anchor="middle" style="font-size:12px">F13</text>
+<g class="idle"><circle cx="72.0" cy="636" r="10"/>
+</g>
+<text x="72.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">5V</text>
+<g class="idle"><circle cx="105.5" cy="636" r="10"/>
+</g>
+<text x="105.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">D1</text>
+<g class="idle"><circle cx="139.0" cy="636" r="10"/>
+</g>
+<text x="139.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">D2</text>
+<g class="idle"><circle cx="172.5" cy="636" r="10"/>
+</g>
+<text x="172.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">D3</text>
+<g class="idle"><circle cx="206.0" cy="636" r="10"/>
+</g>
+<text x="206.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">D4</text>
+<g class="idle"><circle cx="239.5" cy="636" r="10"/>
+</g>
+<text x="239.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">D5</text>
+<g class="idle"><circle cx="273.0" cy="636" r="10"/>
+</g>
+<text x="273.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">D6</text>
+<g class="idle"><circle cx="306.5" cy="636" r="10"/>
+</g>
+<text x="306.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">D7</text>
+<g class="idle"><circle cx="340.0" cy="636" r="10"/>
+</g>
+<text x="340.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">F3</text>
+<g class="idle"><circle cx="373.5" cy="636" r="10"/>
+</g>
+<text x="373.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">F4</text>
+<g class="idle"><circle cx="407.0" cy="636" r="10"/>
+</g>
+<text x="407.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">F5</text>
+<g class="idle"><circle cx="440.5" cy="636" r="10"/>
+</g>
+<text x="440.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">E0</text>
+<g class="uart"><circle cx="474.0" cy="636" r="10"/>
+<text x="474.0" y="704" class="label" text-anchor="start" transform="rotate(45 474.0 704)">UART TX → target RX</text>
+</g>
+<path d="M474.0 646V690" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="474.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">B4</text>
+<g class="power"><circle cx="606.0" cy="636" r="10"/>
+<text x="606.0" y="704" class="label" text-anchor="start" transform="rotate(45 606.0 704)">Target GND</text>
+</g>
+<path d="M606.0 646V690" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="606.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">GND</text>
+<g class="idle"><circle cx="639.5" cy="636" r="10"/>
+</g>
+<text x="639.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">A3</text>
+<g class="idle"><circle cx="673.0" cy="636" r="10"/>
+</g>
+<text x="673.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">A4</text>
+<g class="control"><circle cx="706.5" cy="636" r="10"/>
+<text x="706.5" y="704" class="label" text-anchor="start" transform="rotate(45 706.5 704)">Target RESET#</text>
+</g>
+<path d="M706.5 646V690" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="706.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">A5</text>
+<g class="control"><circle cx="740.0" cy="636" r="10"/>
+<text x="740.0" y="704" class="label" text-anchor="start" transform="rotate(45 740.0 704)">Target POWER_SW#</text>
+</g>
+<path d="M740.0 646V690" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="740.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">A6</text>
+<g class="control"><circle cx="773.5" cy="636" r="10"/>
+<text x="773.5" y="704" class="label" text-anchor="start" transform="rotate(45 773.5 704)">Power-state input</text>
+</g>
+<path d="M773.5 646V690" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="773.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">A7</text>
+<g class="control"><circle cx="807.0" cy="636" r="10"/>
+<text x="807.0" y="704" class="label" text-anchor="start" transform="rotate(45 807.0 704)">Auxiliary-state input</text>
+</g>
+<path d="M807.0 646V690" stroke="#526777" stroke-width="1.5" fill="none"/>
+<text x="807.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">C4</text>
+<g class="idle"><circle cx="840.5" cy="636" r="10"/>
+</g>
+<text x="840.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">C5</text>
+<g class="idle"><circle cx="874.0" cy="636" r="10"/>
+</g>
+<text x="874.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">B0</text>
+<g class="idle"><circle cx="907.5" cy="636" r="10"/>
+</g>
+<text x="907.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">B1</text>
+<g class="idle"><circle cx="941.0" cy="636" r="10"/>
+</g>
+<text x="941.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">B2</text>
+<g class="idle"><circle cx="974.5" cy="636" r="10"/>
+</g>
+<text x="974.5" y="619" class="board-text" text-anchor="middle" style="font-size:12px">F11</text>
+<g class="idle"><circle cx="1008.0" cy="636" r="10"/>
+</g>
+<text x="1008.0" y="619" class="board-text" text-anchor="middle" style="font-size:12px">F12</text>
+<g class="usb"><rect x="30" y="398" width="86" height="58" rx="6"/>
+<text x="73" y="424" class="pin" text-anchor="middle">USB-FS</text>
+<text x="73" y="442" class="number" text-anchor="middle">to host</text>
+</g>
+<rect x="30" y="534" width="86" height="58" rx="5" fill="#d8e2eb" stroke="#526777"/>
+<text x="73.0" y="559.5" class="pin" text-anchor="middle">WCHLinkE</text>
+<text x="73.0" y="576.5" class="pin" text-anchor="middle">install</text>
+<g class="power"><rect x="140" y="398" width="104" height="34" rx="6"/>
+<text x="192" y="420" class="pin" text-anchor="middle">VBUS · 5V</text>
+</g>
+<rect x="452" y="428" width="136" height="136" rx="8" class="chip"/>
+<text x="520" y="492" class="board-text" text-anchor="middle">CH32H417</text>
+<text x="520" y="512" class="board-text" text-anchor="middle">QEU6</text>
+<rect x="500" y="336" width="78" height="40" rx="5" fill="#d8e2eb" stroke="#526777"/>
+<text x="539.0" y="361.0" class="pin" text-anchor="middle">LCD</text>
+<rect x="500" y="614" width="78" height="40" rx="5" fill="#d8e2eb" stroke="#526777"/>
+<text x="539.0" y="639.0" class="pin" text-anchor="middle">No card</text>
+<rect x="330" y="470" width="72" height="34" rx="5" fill="#d8e2eb" stroke="#526777"/>
+<text x="366.0" y="492.0" class="pin" text-anchor="middle">RESET</text>
+<g class="led"><rect x="640" y="540" width="180" height="44" rx="6"/>
+<text x="730" y="559" class="pin" text-anchor="middle">Green: pass</text>
+<text x="730" y="576" class="pin" text-anchor="middle">Blue: busy</text>
+</g>
+<rect x="890" y="392" width="140" height="84" rx="5" fill="#d8e2eb" stroke="#526777"/>
+<text x="960.0" y="430.5" class="pin" text-anchor="middle">Ethernet</text>
+<text x="960.0" y="447.5" class="pin" text-anchor="middle">not used</text>
+<rect x="890" y="512" width="140" height="84" rx="5" fill="#d8e2eb" stroke="#526777"/>
+<text x="960.0" y="550.5" class="pin" text-anchor="middle">USB 3</text>
+<text x="960.0" y="567.5" class="pin" text-anchor="middle">not used</text>
+<rect x="40" y="830" width="1000" height="158" rx="14" class="panel"/>
+<text x="62" y="862" class="label" text-anchor="start">Power</text>
+<text x="200" y="862" class="subtitle" text-anchor="start">Keep WCHLinkE plugged in, or fit a jumper on VBUS · 5V to run from USB-FS alone. Not both.</text>
+<text x="62" y="888" class="label" text-anchor="start">1.8 V flash</text>
+<text x="200" y="888" class="subtitle" text-anchor="start">Use voltage=1.8V every time and give the chip its own 1.8 V supply.</text>
+<text x="62" y="914" class="label" text-anchor="start">3.3 V flash</text>
+<text x="200" y="914" class="subtitle" text-anchor="start">Prefer another board: CS# idles at 1.8 V, too low for a 3.3 V chip.</text>
+<text x="62" y="940" class="label" text-anchor="start">Pull-ups</text>
+<text x="200" y="940" class="subtitle" text-anchor="start">WP# and HOLD# to the flash supply. None on CS#.</text>
+<text x="62" y="966" class="label" text-anchor="start">UART TX (B4)</text>
+<text x="200" y="966" class="subtitle" text-anchor="start">Shares a USB-C pin: use a USB-A-to-C cable on USB-FS when using the UART.</text>
+</svg>

@@ -64,7 +64,11 @@
             };
           cargoDeps = pkgs.rustPlatform.importCargoLock {
             lockFile = ./Cargo.lock;
-            outputHashes."ch32-hal-0.1.0" = "sha256-qyt+GNPChMjuL/YXzgMQKleKEblrAAz1qADm8cvxWs8=";
+            outputHashes = {
+              "ch32-hal-0.1.0" = "sha256-qyt+GNPChMjuL/YXzgMQKleKEblrAAz1qADm8cvxWs8=";
+              "ch32-hal-0.1.0-h417" = "sha256-Xwi7xgpYNhbC5fYbsWrVJ3qvBQvcqdecYkLD/f4E6Ao=";
+              "ch32-metapac-0.3.0" = "sha256-M0ik/jDadePjMrfDpGg9bx3ZuvqfOhcmcqzz4BfWw5A=";
+            };
           };
           # Recent rust-src distributions include their own vendored crates.
           # Include them in Cargo's offline source replacement for -Zbuild-std.
@@ -161,6 +165,16 @@
               "-Zjson-target-spec"
             ];
           };
+          ch32h417 = firmware {
+            board = "ch32h417";
+            target = "boards/ch32h417/riscv32imafc-unknown-none-elf.json";
+            toolchain = nightly;
+            deps = nightlyCargoDeps;
+            extraFlags = [
+              "-Zbuild-std=core"
+              "-Zjson-target-spec"
+            ];
+          };
           firmware-bundle =
             pkgs.runCommand "dedibridge-firmware-${version}"
               {
@@ -168,7 +182,7 @@
               }
               ''
                 mkdir -p "$out"
-                cp ${rp2040}/*.elf ${stm32f103}/*.elf ${ch32v307}/*.elf "$out/"
+                cp ${rp2040}/*.elf ${stm32f103}/*.elf ${ch32v307}/*.elf ${ch32h417}/*.elf "$out/"
                 elf2uf2-rs "$out/dedi-rp2040.elf" "$out/dedi-rp2040.uf2"
               '';
           default = pkgs.runCommand "dedibridge-${version}" { } ''

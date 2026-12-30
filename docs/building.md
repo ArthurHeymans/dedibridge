@@ -15,19 +15,20 @@ nix build
 ls result/share/dedibridge/
 ```
 
-The default output contains the host tool and all three firmware ELFs plus the
+The default output contains the host tool and all four firmware ELFs plus the
 Pico UF2. Build individual outputs instead with:
 
 ```sh
 nix build .#dedibridgectl
 nix build .#rp2040
 nix build .#ch32v307
+nix build .#ch32h417
 nix build .#stm32f103
 nix build .#firmware-bundle
 ```
 
 Individual firmware outputs put their `.elf` directly in `result/`; the bundle
-contains the three ELFs and `dedi-rp2040.uf2`. `nix flake check` builds the default
+contains the four ELFs and `dedi-rp2040.uf2`. `nix flake check` builds the default
 output, including the host/core/protocol/task-runner Rust tests. It does not run
 the Go adapter tests, Clippy, or hardware tests. Firmware is built separately per
 board, without combining incompatible workspace features. Builds never flash
@@ -36,7 +37,7 @@ attached hardware.
 ## Toolchains
 
 Install [Rust](https://rustup.rs/). Host tooling and ARM boards use stable.
-CH32V307 needs the dated nightly pinned in
+The CH32 boards need the dated nightly pinned in
 `boards/ch32v307/rust-toolchain.toml`; xtask, CI and the flake all use it:
 
 ```sh
@@ -48,21 +49,25 @@ rustup target add --toolchain stable thumbv6m-none-eabi thumbv7m-none-eabi
 Blue Pill builds with the size-optimized `small` Cargo profile to fit its
 64 KiB of flash; the other boards use `release`.
 
-The CH32 HAL is pinned to the published `ArthurHeymans/ch32-hal` fork at
-`23f0e114`, including USBHS recovery fixes. No sibling HAL checkout is needed.
+CH32V307 pins the published `ArthurHeymans/ch32-hal` fork at `23f0e114`,
+including USBHS recovery fixes. CH32H417 pins a newer upstream revision through
+the same fork, under its own version number so that Nix can vendor both. No
+sibling HAL checkout is needed.
 
 ## Build one board
 
 ```sh
 cargo xtask build rp2040
 cargo xtask build ch32v307
+cargo xtask build ch32h417
 cargo xtask build stm32f103
 ```
 
 Each command prints the release firmware ELF path. `cargo xtask flash BOARD`
 builds and flashes release firmware with [probe-rs-tools](https://probe.rs/);
 it is the only task that operates on attached hardware. See the
-[Pico](boards/pico.md), [CH32V307](boards/ch32v307.md), and
+[Pico](boards/pico.md), [CH32V307](boards/ch32v307.md),
+[nanoCH32H417](boards/ch32h417.md), and
 [Blue Pill](boards/blue-pill.md) guides for wiring and flashing.
 
 ## Firmware downloads
@@ -79,8 +84,8 @@ it is the only task that operates on attached hardware. See the
 CI includes `SHA256SUMS`; verify downloaded files with `sha256sum --check SHA256SUMS`.
 Pushing a tag runs the checks and publishes these files on that tag's GitHub
 Release. Pushes to master and pull requests provide Actions artifacts instead
-(downloads require GitHub sign-in). Blue Pill remains buildable and checked but
-is not part of the CI release bundle. The Nix bundle described above is separate.
+(downloads require GitHub sign-in). Blue Pill and nanoCH32H417 are built and checked but
+are not part of the CI release bundle. The Nix bundle described above is separate.
 
 Create the release images in `artifacts/` with `cargo xtask artifacts`
 (requires `elf2uf2-rs` 2.2.0 and `llvm-objcopy`; on Debian/Ubuntu install `llvm`).
@@ -108,7 +113,7 @@ cargo xtask --help
 - `fmt` formats workspace members, not external path dependencies.
 - `test` runs host/core/protocol/task-runner tests and the Go adapter's race tests.
 - `check` runs formatting, warning-denied host and firmware Clippy, and separate
-  release builds for all three boards.
+  release builds for all four boards.
 - `clippy BOARD` and `size BOARD` operate on one board.
 
 External tools (`go`, `probe-rs`, `llvm-size`, `llvm-objcopy`, `elf2uf2-rs`) must be on `PATH`
