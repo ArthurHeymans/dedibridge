@@ -16,27 +16,39 @@ import { requestLink } from "./backends/wchlink.js";
 interface BoardUi {
   /** The bootloader instructions, by element id. */
   bootGuide: string;
-  /** The board guide in docs/boards. */
+  /** The board guide in docs/boards, and its diagram in docs/pinouts. */
   docs: string;
+  name: string;
+  /** What to know before connecting a flash chip. */
+  flashVoltage: string;
   connectLabel: string;
   request: () => Promise<Backend>;
 }
+const FIXED_3V3 =
+  "This board's flash pins always use 3.3 V. A 1.8 V flash chip needs level shifters and its own supply.";
 const BOARDS: Record<Board, BoardUi> = {
   rp2040: {
     bootGuide: "pico-guide",
     docs: "pico",
+    name: "Raspberry Pi Pico",
+    flashVoltage: FIXED_3V3,
     connectLabel: "Connect bootloader",
     request: requestPico,
   },
   ch32v307: {
     bootGuide: "wch-guide",
     docs: "ch32v307",
+    name: "CH32V307 devboard",
+    flashVoltage: FIXED_3V3,
     connectLabel: "Connect bootloader",
     request: requestWch,
   },
   ch32h417: {
     bootGuide: "link-guide",
     docs: "ch32h417",
+    name: "nanoCH32H417",
+    flashVoltage:
+      "For a 1.8 V flash chip, pass voltage=1.8V to flashprog every time. Without it, the pins go to 3.3 V, which can destroy the chip.",
     connectLabel: "Connect WCH-Link",
     request: requestLink,
   },
@@ -112,8 +124,15 @@ function render(): void {
     element(bootGuide).hidden = id !== board;
   controls.connect.textContent = BOARDS[board].connectLabel;
   element("unsupported").hidden = supported;
+  const { docs, name, flashVoltage } = BOARDS[board];
+  const diagram = element<HTMLImageElement>("wiring-diagram");
+  diagram.src = `./pinouts/${docs}.svg`;
+  diagram.alt = `${name} pins and their DediBridge functions. The pin table has the same information as text.`;
+  element<HTMLAnchorElement>("wiring-link").href = diagram.src;
+  element("wiring-power").textContent = flashVoltage;
   const guide = element<HTMLAnchorElement>("board-docs");
-  guide.href = `https://github.com/ArthurHeymans/dedibridge/blob/master/docs/boards/${BOARDS[board].docs}.md`;
+  guide.href = `https://github.com/ArthurHeymans/dedibridge/blob/master/docs/boards/${docs}.md`;
+  element<HTMLAnchorElement>("wiring-docs").href = guide.href;
   controls.file.accept = extension(board);
   element("file-format").textContent = `(${controls.file.accept})`;
   const download = element<HTMLAnchorElement>("download");

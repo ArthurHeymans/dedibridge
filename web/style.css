@@ -402,6 +402,19 @@ progress::-moz-progress-bar {
   border-radius: 8px;
   font-size: 0.825rem;
 }
+.wiring {
+  margin-top: 24px;
+}
+.wiring-power {
+  font-size: 0.875rem;
+}
+.wiring img {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  margin-inline: auto;
+}
 .fallback {
   border-block: 1px solid var(--line);
   margin-top: 36px;

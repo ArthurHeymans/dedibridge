@@ -72,6 +72,8 @@ Checksums are not independent authentication of a compromised release/site.
   the canonical `../udev/70-dedibridge.rules`, with reload/replug and NixOS steps.
   The build also ships that file under `sources/udev/` so source builds retain
   the same rule input.
+- Each board's wiring diagram comes from `../docs/pinouts`, the same files the
+  board guides use. The build copies them, and ships them under `sources/docs/`.
 
 USB installation and programmer operation have been tested end to end on
 Pico, CH32V307VCT6 and nanoCH32H417. Mock tests additionally cover invalid images, failed

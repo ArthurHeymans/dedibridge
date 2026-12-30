@@ -29,6 +29,8 @@ const escapedRules = rules
   .replaceAll(">", "&gt;");
 await writeFile("dist/index.html", html.replace(marker, escapedRules));
 await writeFile("dist/70-dedibridge.rules", rules);
+// The board guides' own diagrams, so the page cannot drift from them.
+await cp("../docs/pinouts", "dist/pinouts", { recursive: true });
 await cp("LICENSE", "dist/licenses/GPL-2.0.txt");
 await cp("vendor/picoflash/LICENSE", "dist/licenses/picoflash-MIT.txt");
 await cp("vendor/wlink/LICENSE", "dist/licenses/wlink-MIT.txt");
@@ -38,6 +40,7 @@ await writeFile("dist/.nojekyll", "");
 // to mutable dependencies or a minified third-party bundle.
 await mkdir("dist/sources/udev", { recursive: true });
 await writeFile("dist/sources/udev/70-dedibridge.rules", rules);
+await cp("../docs/pinouts", "dist/sources/docs/pinouts", { recursive: true });
 await mkdir("dist/sources/installer", { recursive: true });
 for (const file of [
   "src",

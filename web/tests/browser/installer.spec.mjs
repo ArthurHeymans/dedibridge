@@ -440,3 +440,23 @@ test("the board guide link names this repository's branch and a real file", asyn
     await readFile(new URL(`../../../${path}`, import.meta.url));
   }
 });
+
+test("each board shows its own wiring diagram", async ({ page }) => {
+  await openLocalBuild(page);
+  const diagram = page.locator("#wiring-diagram");
+  for (const [radio, file] of [
+    [/Raspberry Pi Pico/, "pico"],
+    [/CH32V307 devboard/, "ch32v307"],
+    [/nanoCH32H417/, "ch32h417"],
+  ]) {
+    await page.getByRole("radio", { name: radio }).check();
+    await expect(diagram).toHaveAttribute("src", `./pinouts/${file}.svg`);
+    // Zero if the file is missing or not an image.
+    await expect
+      .poll(() =>
+        diagram.evaluate((image) => image.complete && image.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+  }
+  await expect(page.locator("#wiring-power")).toContainText("voltage=1.8V");
+});

@@ -11,6 +11,7 @@ const mime = {
   ".json": "application/json",
   ".md": "text/plain",
   ".txt": "text/plain",
+  ".svg": "image/svg+xml",
 };
 const server = createServer(async (request, response) => {
   try {
